@@ -36,3 +36,41 @@ async def test_listar_registros_sped_strips_requested_record_type() -> None:
 
     assert [record["registro"] for record in records] == ["C100", "C100"]
     assert records[0]["raw"] == "|C100|0|1|55|00|123|31012024|100.00|"
+
+
+async def test_analisar_sped_efd_contribuicoes_0000() -> None:
+    """EFD Contribuições 0000 (14 campos com DT_INI/DT_FIN e sem CPF/IE) deve
+    extrair empresa e período corretamente (issue #147)."""
+    content = (
+        "|0000|0085|0|0||01012025|31122025|EMPRESA TESTE LTDA|02602509000181|GO|||00|1|\n"
+        "|9999|2|\n"
+    )
+
+    response = await analisar_sped(content)
+
+    abertura = response.abertura
+    assert abertura is not None
+    assert abertura.nome_empresarial == "EMPRESA TESTE LTDA"
+    assert abertura.cnpj == "02602509000181"
+    assert abertura.uf == "GO"
+    assert response.resumo is not None
+    assert str(response.resumo.periodo_inicial) == "2025-01-01"
+    assert str(response.resumo.periodo_final) == "2025-12-31"
+    assert response.erros == []
+
+
+async def test_analisar_sped_efd_icms_ipi_0000_unchanged() -> None:
+    """EFD ICMS/IPI 0000 (com CPF/IE e sem datas no início) segue funcionando."""
+    content = (
+        "|0000|017|0|0|12345678|EMPRESA TESTE LTDA|02602509000181||GO|123456789012|2701106|||3|1|\n"
+        "|9999|2|\n"
+    )
+
+    response = await analisar_sped(content)
+
+    abertura = response.abertura
+    assert abertura is not None
+    assert abertura.nome_empresarial == "EMPRESA TESTE LTDA"
+    assert abertura.cnpj == "02602509000181"
+    assert abertura.uf == "GO"
+    assert abertura.ie == "123456789012"
