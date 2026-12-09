@@ -6,6 +6,8 @@ from typing import Any, Literal, cast
 
 import httpx
 
+from ..shared.rate_limiter import nfse_limiter
+
 Servico = Literal["sefin", "adn"]
 Leiaute = Literal["1.01", "1.02"]
 Ambiente = Literal["producao", "producao_restrita"]
@@ -35,7 +37,8 @@ async def consultar_nfse_por_chave_autenticada(
     """Consulta por chave com certificado de cliente previamente carregado no contexto TLS.
 
     O resultado é o JSON do serviço, ou None em HTTP 404. Recusas de acesso e falhas
-    de comunicação são erros. Use apenas em execução local com o certificado autorizado.
+    de comunicação são erros. Ao exceder o limite local, RateLimitError informa
+    a espera em segundos em retry_after. Use apenas com o certificado autorizado.
     """
     if not re.fullmatch(r"[0-9]{50}", chave_acesso):
         raise ValueError("A chave de acesso da NFS-e deve conter 50 dígitos ASCII.")
@@ -44,6 +47,8 @@ async def consultar_nfse_por_chave_autenticada(
     base_url = _BASES.get((servico, leiaute, ambiente))
     if base_url is None:
         raise ValueError("A combinação de serviço, leiaute e ambiente ainda não está habilitada.")
+
+    await nfse_limiter.acquire(base_url)
 
     # HTTPX usa o SSLContext tanto para validar o servidor quanto para apresentar
     # o certificado de cliente. https://www.python-httpx.org/advanced/ssl/#client-side-certificates

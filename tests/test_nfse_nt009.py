@@ -8,9 +8,12 @@ import httpx
 import pytest
 from fastmcp import Client
 
+from mcp_fiscal_brasil.nfse import autenticado
 from mcp_fiscal_brasil.nfse.autenticado import consultar_nfse_por_chave_autenticada
 from mcp_fiscal_brasil.nfse.tools import consultar_adesao_nfse
 from mcp_fiscal_brasil.server import app
+from mcp_fiscal_brasil.shared.exceptions import RateLimitError
+from mcp_fiscal_brasil.shared.rate_limiter import SlidingWindowRateLimiter
 
 
 async def test_consulta_adesao_pelo_mcp() -> None:
@@ -46,6 +49,7 @@ def test_ausencia_na_planilha_nao_e_nao_adesao() -> None:
 def configurar_http(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Callable[[ssl.SSLContext, int], list[httpx.Request]]:
+    monkeypatch.setattr(autenticado, "nfse_limiter", SlidingWindowRateLimiter(5, 10.0))
     cliente_original = httpx.AsyncClient
 
     def configurar(contexto: ssl.SSLContext, status: int) -> list[httpx.Request]:
@@ -104,3 +108,39 @@ async def test_leiaute_sem_contrato_validado_falha_antes_de_abrir_cliente(
             "0" * 50, contexto_tls=contexto, servico="adn", leiaute="1.02", ambiente="producao"
         )
     assert not chamadas
+
+
+async def test_consulta_limita_repeticoes_por_base_apos_erro(
+    configurar_http: Callable[[ssl.SSLContext, int], list[httpx.Request]],
+) -> None:
+    contexto = ssl.create_default_context()
+    chamadas = configurar_http(contexto, 503)
+    for _ in range(5):
+        with pytest.raises(httpx.HTTPStatusError):
+            await consultar_nfse_por_chave_autenticada(
+                "0" * 50,
+                contexto_tls=contexto,
+                servico="sefin",
+                leiaute="1.01",
+                ambiente="producao",
+            )
+
+    with pytest.raises(RateLimitError):
+        await consultar_nfse_por_chave_autenticada(
+            "1" * 50,
+            contexto_tls=contexto,
+            servico="sefin",
+            leiaute="1.01",
+            ambiente="producao",
+        )
+    assert len(chamadas) == 5
+
+    with pytest.raises(httpx.HTTPStatusError):
+        await consultar_nfse_por_chave_autenticada(
+            "0" * 50,
+            contexto_tls=contexto,
+            servico="sefin",
+            leiaute="1.01",
+            ambiente="producao_restrita",
+        )
+    assert len(chamadas) == 6
