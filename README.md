@@ -237,6 +237,7 @@ Retornam URLs e instruções - exigem ação manual nos portais governamentais.
 | Módulo | Ferramenta | O que retorna |
 |--------|-----------|--------------|
 | NFSe | `consultar_nfse` | URL do portal NFSe do município + sistema utilizado |
+| NFS-e Nacional | `consultar_adesao_nfse` | Adesão ao ADN e ao Emissor Público Nacional conforme planilha oficial de 24/11/2026. [Cobertura da NT 009](docs/nfse-cobertura-nt009.md) |
 | Certidões | `consultar_certidao_federal` | URL do e-CAC para emissão de CND federal |
 | Certidões | `consultar_certidao_fgts` | URL do portal Caixa para consulta do CRF |
 

@@ -51,7 +51,7 @@ from .nfe.tools import (
     consultar_status_sefaz,
     validar_chave_nfe,
 )
-from .nfse.tools import consultar_nfse
+from .nfse.tools import consultar_adesao_nfse, consultar_nfse
 from .shared.validators import normalizar_cnpj, validate_cnpj_qualquer
 from .simples.tools import consultar_simples_nacional
 from .sped.tools import analisar_sped, listar_registros_sped
@@ -608,6 +608,19 @@ async def tool_manifestar_nfe(
 # ---------------------------------------------------------------------------
 # NFSe
 # ---------------------------------------------------------------------------
+
+
+@app.tool(
+    name="consultar_adesao_nfse",
+    description=(
+        "Consulta o convênio do município na planilha oficial da NFS-e Nacional de 24/11/2026. "
+        "Distingue adesão ao ADN e adesão ao Emissor Público Nacional. "
+        "Use o nome do município e a sigla da UF. O resultado é uma referência histórica."
+    ),
+    annotations={"readOnlyHint": True, "openWorldHint": False},
+)
+def tool_consultar_adesao_nfse(municipio: str, uf: str) -> dict[str, str]:
+    return consultar_adesao_nfse(municipio, uf)
 
 
 @app.tool(

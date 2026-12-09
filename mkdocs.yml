@@ -130,6 +130,7 @@ nav:
       - CNPJ: modules/cnpj.md
       - CPF: modules/cpf.md
       - NFe: modules/nfe.md
+      - NFS-e Nacional e NT 009: nfse-cobertura-nt009.md
       - SPED: modules/sped.md
       - Simples Nacional: modules/simples.md
       - CNAE: modules/cnae.md
