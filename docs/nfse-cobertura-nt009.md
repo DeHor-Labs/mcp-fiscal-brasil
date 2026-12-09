@@ -11,33 +11,45 @@ O Portal da NFS-e confirmou a entrada das releases 1, 2 e 3 em produção em 08/
 | ADN | 1.01 | [Legado](https://adn.nfse.gov.br/docs/index.html) | TLS recusou cliente sem certificado |
 | ADN | 1.02 | [v2](https://adn.nfse.gov.br/v2/docs/index.html) | TLS recusou cliente sem certificado |
 
-O catálogo oficial identifica estes endereços como interfaces de documentação. O inventário abaixo usa os métodos documentados nos manuais, com as ressalvas de perfil e ambiente de cada fonte. A lista integral de operações, as raízes de API v2 e os detalhes de autenticação e schemas por operação dependem da exportação OpenAPI dos quatro Swaggers com acesso autorizado. Os manuais de homologação são evidência documental das operações descritas para esse ambiente. A associação exata de cada operação ao Swagger de produção v2 segue em aberto. [Catálogo de APIs][apis] · [Manuais de produção][producao] · [Manuais de homologação][restrita]
+### Busca pública e limites da verificação
+
+| Fonte | Resultado em 09/12/2026 |
+| --- | --- |
+| Swagger e JSON em produção | Tentativas sob `/SefinNacional` e `/v2` na Sefin, e na raiz e sob `/v2` no ADN. Também foram testados `swagger/v1/swagger.json`, `swagger/v2/swagger.json`, `swagger.json`, `docs/swagger.json`, `swagger/docs/v1` e `docs/v1`. A Sefin retornou HTTP 403 e o ADN recusou a conexão TLS sem certificado. |
+| Swagger e JSON em produção restrita | O [catálogo oficial][apis] aponta `/API/SefinNacional/docs/index` e `/docs/index.html` para os dois serviços. A Sefin retornou HTTP 403 sob `/API/SefinNacional` e `/SefinNacional`. Os caminhos candidatos `/v2` e `/API/v2` da Sefin retornaram HTTP 404. O ADN recusou TLS na raiz e em `/v2`. Os mesmos sufixos de JSON foram testados. |
+| Portal NFS-e e NT 009 | O Portal publica manuais, Anexo I (DPS e NFS-e), Anexo II (pedidos e eventos) e os pacotes XSD de 08/12. Os ZIPs oficiais 1.02 baixados de [produção][producao] e [produção restrita][restrita] são idênticos, com SHA-256 `1674752917cda3f7d7ba318c4550e2dd9a1c5af93009680f24f42616db4529e3`. Os dez arquivos XSD coincidem byte a byte com a [cópia pública versionada][xsd-publico]. O XSD confirma o leiaute XML. |
+| Repositórios públicos | O [nfse-php][espelho-legado] arquiva contratos v1 da Sefin, recepção ADN e serviços por perfil. O [open-nfse][espelho-restrito] preserva cópias históricas de produção restrita. Os espelhos consultados não trazem os contratos dos endpoints de produção v2. |
+
+O inventário abaixo cruza os manuais oficiais com as cópias históricas dos contratos v1. A lista integral e a composição atual dos quatro Swaggers de produção continuam **não verificadas**. Em particular, o catálogo confirma os endereços dos Swaggers v2, enquanto as bases de execução, os métodos, os esquemas HTTP e a autenticação por operação aguardam os JSON oficiais. O Portal classifica os manuais de produção como comuns aos dois ambientes.
 
 ## Operações documentadas e cobertura do MCP
 
-Os caminhos são relativos e seguem a grafia documental, com espaços de edição removidos. **P1** é o primeiro grupo de novas ferramentas autenticadas, **P2** é o grupo de conciliação e **P3** reúne operações administrativas. As prioridades detalhadas vêm abaixo.
+Os caminhos são relativos e seguem a grafia documental, com espaços de edição removidos. A coluna v2 indica a evidência documental e o estado de verificação do Swagger de produção. **P1** é o primeiro grupo de novas ferramentas autenticadas, **P2** é o grupo de conciliação e **P3** reúne operações administrativas. As prioridades detalhadas vêm abaixo.
 
 ### Sefin Nacional
 
-| Método e caminho documentado | Manual de produção (legado) | Manual de homologação recente | MCP e prioridade |
+| Método e caminho documentado | Legado 1.01 | v2 (produção) | MCP e prioridade |
 | --- | --- | --- | --- |
-| `POST /nfse` | Gera a NFS-e a partir da DPS | Trilha de emissão anunciada para a v2 | Sem tool. P1 no piloto, com DPS validada e aprovação humana |
-| `GET /nfse/{chaveAcesso}` | Consulta por chave | Consulta por chave | Cliente Python local 1.01 com mTLS. P1 no MCP autenticado |
-| `GET /dps/{id}` | Recupera a chave para ator autorizado | Documentado | Sem tool. P2 para recuperação após resposta inconclusiva |
-| `HEAD /dps/{id}` | Indica existência com certificado válido | Documentado | Sem tool. P2 para consultar existência sem recuperar a chave |
-| `POST /nfse/{chaveAcesso}/eventos` | Registra evento | Documentado | Sem tool. P3 com assinatura, perfis e aprovação |
-| `GET /nfse/{chaveAcesso}/eventos` | Lista eventos | Documentado | Sem tool. P2 |
-| `GET /nfse/{chaveAcesso}/eventos/{tipoEvento}` | Filtra eventos por tipo | Documentado | Sem tool. P2 |
-| `GET /nfse/{chaveAcesso}/eventos/{tipoEvento}/{numSeqEvento}` | Recupera evento específico | Documentado | Sem tool. P2 |
-| `GET /parametros_municipais/{codigoMunicipio}/convenio` | Consulta de convênio | O manual recente aponta a família `/parametrizacao` do ADN | Sem tool da API. A consulta pública usa a planilha de adesão |
-| `GET /parametros_municipais/{codigoMunicipio}/{codigoServico}` | Parâmetros de serviço | Consultas distintas no ADN | Sem tool. P1 para pré-validação fiscal |
-| `GET /parametros_municipais/{codigoMunicipio}/{CPF/CNPJ}` | O manual repete o padrão para retenções e benefícios. Distinguir operações depende do Swagger | Consultas distintas no ADN | Sem tool. P3 |
+| `GET /DANFSe` | Aviso de mudança do serviço na cópia v1. A API DANFSe do ADN v1.0 foi desativada | Swagger v2 **não verificado** | Sem tool. [Registro oficial][danfse-suspenso] |
+| `GET /ParametrosMunicipais` | Aviso de mudança do serviço na cópia v1. O catálogo aponta o ADN de parametrização | Swagger v2 **não verificado** | Sem tool para o aviso. [Catálogo oficial][apis] |
+| `POST /decisao-judicial/nfse` | Consta na cópia v1 e no manual especializado | O Portal lista o manual como comum aos dois ambientes. Swagger v2 **não verificado** | Sem tool. P3, fora do piloto. [Manual oficial, §1.1.2][decisao] |
+| `POST /nfse` | Gera a NFS-e a partir da DPS | Emissão anunciada para v2. Método e caminho no Swagger **não verificados** | Sem tool. P1 no piloto, com DPS validada e aprovação humana |
+| `GET /nfse/{chaveAcesso}` | Consulta por chave no manual e na cópia v1 | Manual de homologação descreve a consulta. Swagger v2 **não verificado** | Cliente Python local 1.01 com mTLS. P1 no MCP autenticado |
+| `GET /dps/{id}` | Recupera a chave para ator autorizado | Swagger v2 **não verificado** | Sem tool. P2 para recuperação após resposta inconclusiva |
+| `HEAD /dps/{id}` | Indica existência com certificado válido | Swagger v2 **não verificado** | Sem tool. P2 para consultar existência sem recuperar a chave |
+| `POST /nfse/{chaveAcesso}/eventos` | Registra evento | Swagger v2 **não verificado** | Sem tool. P3 com assinatura, perfis e aprovação |
+| `GET /nfse/{chaveAcesso}/eventos` | Manual lista o método. Ausente da cópia v1 | Swagger v2 **não verificado** | Sem tool. P2 |
+| `GET /nfse/{chaveAcesso}/eventos/{tipoEvento}` | Manual lista o método. Ausente da cópia v1 | Swagger v2 **não verificado** | Sem tool. P2 |
+| `GET /nfse/{chaveAcesso}/eventos/{tipoEvento}/{numSeqEvento}` | Recupera evento específico | Swagger v2 **não verificado** | Sem tool. P2 |
+| `GET /parametros_municipais/{codigoMunicipio}/convenio` | Consulta de convênio | Swagger v2 **não verificado**. Manual de homologação remete ao ADN | Sem tool da API. A consulta pública usa a planilha de adesão |
+| `GET /parametros_municipais/{codigoMunicipio}/{codigoServico}` | Parâmetros de serviço | Swagger v2 **não verificado**. Manual de homologação descreve consultas distintas no ADN | Sem tool. P1 para pré-validação fiscal |
+| `GET /parametros_municipais/{codigoMunicipio}/{CPF/CNPJ}` | O manual repete o padrão para retenções e benefícios. Distinguir operações depende do Swagger | Swagger v2 **não verificado**. Manual de homologação descreve consultas distintas no ADN | Sem tool. P3 |
 
 Fontes: [Manual do Emissor Público para contribuintes, §§1.1–1.4][sefin-legado] · [Manual do Emissor Público para municípios em homologação, §§1.1–1.4][sefin-restrita] · [Comunicado de produção][anuncio].
 
 ### ADN
 
-O manual para municípios e o guia de distribuição para contribuintes descrevem perfis distintos. O catálogo publica também [Swagger para municípios](https://adn.nfse.gov.br/municipios/docs/index.html) e [Swagger para contribuintes](https://adn.nfse.gov.br/contribuintes/docs/index.html). As linhas desses manuais ajudam a mapear as operações conhecidas, com presença no Swagger raiz ainda a confirmar. [Catálogo de APIs][apis]
+O manual para municípios e o guia de distribuição para contribuintes descrevem perfis distintos. O catálogo publica também [Swagger para municípios](https://adn.nfse.gov.br/municipios/docs/index.html) e [Swagger para contribuintes](https://adn.nfse.gov.br/contribuintes/docs/index.html). As linhas desses manuais ajudam a mapear as operações conhecidas, com composição atual dos Swaggers raiz 1.01 e v2 **não verificada**. [Catálogo de APIs][apis]
 
 | Método e caminho documentado | Perfil e manuais | MCP e prioridade |
 | --- | --- | --- |
@@ -52,10 +64,12 @@ O manual para municípios e o guia de distribuição para contribuintes descreve
 | `GET /DFe/{UltimoNSU}` | Distribuição municipal a partir do último NSU, ambos os manuais | Sem tool. P3 |
 | `GET /DFe/{NSU}` | Consulta municipal de NSU específico, ambos os manuais. O guia de contribuintes também descreve esta rota em seu próprio perfil, com regras de certificado e procuração | Sem tool. P3 |
 | `GET /DFe/PrimeiroNSU/{data}` | Documento municipal de homologação §1.4.2. A versão de produção do manual consultado não lista o caminho | Sem tool. P3 |
-| `GET /danfse/{chaveAcesso}` | Municípios, ambos os manuais. Consulta renderiza PDF e o manual trata das permissões de certificado | Sem tool. P2, após consulta estruturada |
+| `GET /danfse/{chaveAcesso}` | Rota histórica para PDF. O Portal registra desativação da API DANFSe do ADN v1.0 em 03/08/2026. [Registro oficial][danfse-suspenso] | Sem tool. Para PDF automatizado, avaliar geração local a partir do XML autorizado |
 | `GET /NFSe/{ChaveAcesso}/Eventos` | Distribuição para contribuintes. A grafia e o perfil são os do guia, sem fundir a linha com a interface municipal | Sem tool. P2 |
 
 Fontes: [Manual do ADN para municípios, produção, §§1.1–1.5][adn-legado] · [Manual do ADN para municípios, homologação, §§1.1–1.5][adn-restrita] · [Manual do ADN para contribuintes, §1.1][adn-contribuinte].
+
+As cópias v1 do ADN distinguem a recepção municipal (`POST /DFe` com prefixo declarado `/adn`), a distribuição municipal e a distribuição do contribuinte (ambas com `GET /DFe/{NSU}` e `GET /NFSe/{ChaveAcesso}/Eventos`). O manual municipal documenta também consultas por chave, DPS, eventos e distribuição por último NSU. A cópia da recepção confirma a operação de lote desse perfil. A composição integral e o prefixo atual do Swagger raiz permanecem **não verificados**. [Cópias públicas v1][espelho-legado] · [Manual municipal][adn-legado] · [Guia de contribuintes][adn-contribuinte]
 
 ### Serviço de parâmetros municipais do ADN
 
@@ -86,7 +100,7 @@ A cópia inclui os cinco campos acima, ordenados por UF e nome, a partir da aba 
 
 O módulo `mcp_fiscal_brasil.nfse.autenticado` prepara a consulta local por chave de 50 dígitos nos endereços 1.01 anunciados para Sefin e ADN, com escolha explícita entre produção e produção restrita. O chamador cria um `ssl.SSLContext` com `ssl.create_default_context()` e carrega o certificado e a chave do titular autorizado com `SSLContext.load_cert_chain()`. Passe o contexto à função `consultar_nfse_por_chave_autenticada`. O cliente exige validação do servidor, restringe os destinos a bases oficiais fixas, desativa redirecionamentos e ignora proxies configurados no ambiente. Trate erros HTTP localmente sem registrar chaves ou respostas fiscais. [Catálogo de APIs][apis] · [Formato da chave][chave] · [Certificados cliente no HTTPX][httpx]
 
-A consulta autenticada fica restrita ao Python local. O MCP público segue sem entrada para certificado ou chave privada. A seleção de leiaute 1.02 é recusada até validar servidor, prefixo, rota e respostas no contrato autorizado. A homologação da consulta exige certificado de contribuinte autorizado e chave de uma nota de teste desse perfil. Os testes locais simulam a resposta da API.
+A consulta autenticada fica restrita ao Python local. O MCP público segue sem entrada para certificado ou chave privada. A seleção de leiaute 1.02 é recusada até validar servidor, prefixo, rota e respostas no contrato autorizado. A NT 009 também muda a formação da chave: o trecho de nove dígitos do código aleatório passa a conter a série da DPS e quatro posições que admitem letras e números. A consulta v2 deve validar a chave segundo o leiaute 1.02. [NT 009 v1.02, §2.17][nt009-chave] A homologação da consulta exige certificado de contribuinte autorizado e chave de uma nota de teste desse perfil. Os testes locais simulam a resposta da API.
 
 ## Ordem de entrega do piloto e de adoção
 
@@ -94,7 +108,7 @@ A consulta autenticada fica restrita ao Python local. O MCP público segue sem e
 | --- | --- | --- |
 | P0 · entregue | Consulta pública de adesão e fonte datada | Distinguir convênio, ADN e Emissor Público Nacional para escolher o caminho de integração |
 | P1 · piloto | Consultar os parâmetros vigentes de convênio e serviço. Implementar emissão pela Sefin em homologação e consulta autenticada da nota pela chave | Conferir os quatro contratos. Selecionar município e emissor de homologação, confirmar os dados do tomador e vincular a chave da nota ao pedido e à cobrança |
-| P2 · conciliação | Consultar existência por `HEAD`, recuperar chave por DPS com autorização, consultar eventos e obter DANFSe | Se a emissão tiver resposta inconclusiva, recuperar a nota antes de considerar reenvio. Verificar o acesso de cada perfil |
+| P2 · conciliação | Consultar existência por `HEAD`, recuperar chave por DPS com autorização, consultar eventos e avaliar geração local de DANFSe quando houver demanda | Se a emissão tiver resposta inconclusiva, recuperar a nota antes de considerar reenvio. Verificar o acesso de cada perfil |
 | P3 · expansão | Distribuição por NSU, compartilhamento municipal, registros de eventos e manutenção de parâmetros | Definir papéis, escopos e trilha de auditoria. Validar assinatura, autorização e repetição segura em homologação |
 
 Para o piloto alinhado com Pedro, o fluxo começa em Pix confirmado. Antes da aprovação humana, valide a autenticidade do webhook, concilie cobrança, conta e valor, trate reentregas sem duplicar e verifique os dados fiscais do tomador cadastrado. Pagador e tomador podem ser pessoas diferentes. Divergência ou falta de dado obrigatório vai para revisão. Após a aprovação, emita em homologação e confira a nota pela chave. Use DPS para recuperar resultados inconclusivos. Para o teste ponta a ponta ainda faltam liberação da API de teste da PushinPay, contrato e exemplo de webhook pago, simulação de Pix, município e emissor habilitados e acesso autenticado do contribuinte em produção restrita. Os controles da PushinPay pertencem à implementação do piloto.
@@ -115,3 +129,9 @@ Para o piloto alinhado com Pedro, o fluxo começa em Pix confirmado. Antes da ap
 [planilha]: https://www.gov.br/nfse/pt-br/municipios/monitoramento-adesoes/municipios-aderentes-20261124.xlsx
 [chave]: https://www.gov.br/nfse/pt-br/perguntas-frequentes/teste-do-perguntas
 [httpx]: https://www.python-httpx.org/advanced/ssl/#client-side-certificates
+[espelho-legado]: https://github.com/nfse-nacional/nfse-php/tree/4befe4d6a2b4adca9503875f93da71428d944fc9/references/api-specs
+[espelho-restrito]: https://github.com/fm-s/open-nfse/tree/15675a23a6ef68cbf41ae272b9d211f38049e978/specs
+[xsd-publico]: https://github.com/fm-s/open-nfse/tree/15675a23a6ef68cbf41ae272b9d211f38049e978/schemas/1.02-nt009
+[decisao]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-contribuintes-emissor-publico-api-emissao-decisao-administrativa-judicial-v1.0-20260126.pdf#page=3
+[danfse-suspenso]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes?ambiente=producao&data=2026-08-03
+[nt009-chave]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf#page=23
