@@ -74,6 +74,32 @@ class TestCFOPLoader:
         assert dado is not None
         assert dado["grupo"] == "6"
 
+    @pytest.mark.parametrize(
+        ("codigo", "descricao"),
+        [
+            (
+                "5110",
+                "Venda de mercadoria adquirida ou recebida de terceiros, destinada à Zona "
+                "Franca de Manaus ou Áreas de Livre Comércio",
+            ),
+            ("6107", "Venda de produção do estabelecimento, destinada a não contribuinte"),
+            (
+                "6108",
+                "Venda de mercadoria adquirida ou recebida de terceiros, destinada a não "
+                "contribuinte",
+            ),
+            (
+                "6110",
+                "Venda de mercadoria adquirida ou recebida de terceiros, destinada à Zona "
+                "Franca de Manaus ou Áreas de Livre Comércio",
+            ),
+        ],
+    )
+    def test_cfop_descricao_oficial(self, codigo: str, descricao: str) -> None:
+        dado = buscar_cfop(codigo)
+        assert dado is not None
+        assert dado["descricao"] == descricao
+
 
 class TestCSTLoader:
     def test_cst_icms_normal_valido(self) -> None:
@@ -276,6 +302,13 @@ class TestConsultarCFOP:
     async def test_cfop_entrada_valido(self) -> None:
         resp = await consultar_cfop("1556")
         assert resp.tipo == "entrada"
+
+    async def test_cfop_5110_descricao_oficial(self) -> None:
+        resp = await consultar_cfop("5110")
+        assert resp.descricao == (
+            "Venda de mercadoria adquirida ou recebida de terceiros, destinada à Zona "
+            "Franca de Manaus ou Áreas de Livre Comércio"
+        )
 
     async def test_cfop_formato_invalido_levanta_erro(self) -> None:
         with pytest.raises(FiscalValidationError):
