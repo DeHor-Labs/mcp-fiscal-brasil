@@ -27,6 +27,12 @@ A resposta traz uma projeção de 2026 a 2033 e as premissas e limitações do c
 
 Use dados sintéticos no primeiro teste. Para dados fiscais reais, execute em ambiente com controle de acesso e guarde XMLs e certificados no ambiente autorizado do contribuinte. Envie relatos reproduzíveis com a versão do MCP, a ferramenta, o resultado esperado e um exemplo sintético. [Abrir issue no GitHub][issues]
 
+## Marcos oficiais de NF-e e NFC-e
+
+O Portal da NF-e anunciou três etapas de implantação em produção para a **NT 2025.002 v1.60**: 14/12/2026, 22/03/2027 e 26/04/2027. A primeira inclui novos campos no XML e ajustes de validação. Confira a etapa aplicável antes de atualizar o integrador. [Aviso de 04/12/2026][aviso-nfe]
+
+O Ato Técnico Conjunto nº 14/2026 também aprovou a **NT 2026.011 v1.00**, que consolida os eventos da Reforma Tributária na NF-e e na NFC-e e introduz novos eventos, e a **NT 2026.010 v1.10**, que atualiza o leiaute do DANFE. A cobertura desses eventos e da geração do DANFE está fora do teste de leitura com `parse_nfe_xml`. [Ato nº 14][ato14] · [Eventos][nt-eventos] · [DANFE][nt-danfe]
+
 ## Próximas entregas para 2027
 
 | Prioridade | Entrega | Critério de conclusão |
@@ -42,3 +48,6 @@ O cronograma tem datas diferentes por documento, operação e perfil. Os portais
 [nfse-pr]: https://github.com/DeHor-Labs/mcp-fiscal-brasil/pull/215
 [ato14]: https://cgibs.gov.br/upload/arquivos/202612/05073640-ato-tecnico-conjunto-atc-14.pdf
 [issues]: https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/new/choose
+[aviso-nfe]: https://www.nfe.fazenda.gov.br/portal/informe.aspx?AspxAutoDetectCookieSupport=1&ehCTG=false
+[nt-eventos]: https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=lCYgbVn2A%2FA%3D
+[nt-danfe]: https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=bKlqICSxX2g%3D
