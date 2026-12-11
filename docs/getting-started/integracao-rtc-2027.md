@@ -1,6 +1,6 @@
 # Integração fiscal em 2027
 
-Comece com um fluxo de leitura em ambiente de teste. A integração fica mais fácil de validar quando o ERP, a plataforma de pagamentos ou o agente tem um primeiro resultado concreto, como extrair IBS e CBS de uma NF-e ou projetar um cenário de transição com premissas explícitas.
+Comece com um fluxo de leitura em ambiente de teste. A integração fica mais fácil de validar quando o ERP, a plataforma de pagamentos ou o agente tem um primeiro resultado concreto, como ler totais de IBS e CBS de uma NF-e ou projetar um cenário de transição com premissas explícitas.
 
 ## Primeiro teste sem certificado
 
@@ -21,8 +21,8 @@ A resposta traz uma projeção de 2026 a 2033 e as premissas e limitações do c
 
 | Quem está integrando | Comece com | Como conferir |
 | --- | --- | --- |
-| ERP ou escritório que recebe NF-e | Envie o XML sintético ou autorizado a `parse_nfe_xml` no campo `xml_content`. A ferramenta extrai os grupos IBS, CBS e IS presentes no documento. | Compare itens e totais retornados com o XML. A autorização fiscal e a validação das regras do leiaute são verificações próprias. [Módulo de NF-e](../modules/nfe.md) |
-| Plataforma de pagamentos ou ERP de serviços | Defina o município, o emissor e o código de serviço. Comece pela consulta disponível e pela conciliação em homologação. O fluxo de emissão nacional Sefin v2 está em desenvolvimento. | Valide a cobrança e o tomador cadastrado, trate reentregas sem duplicar, obtenha aprovação humana para emissão e vincule a chave ao pedido. [PR de cobertura da NFS-e][nfse-pr] · [Portal NFS-e][nfse] |
+| ERP ou escritório que recebe NF-e | Envie o XML sintético ou autorizado a `parse_nfe_xml` no campo `xml_content`. A ferramenta lê campos selecionados de IBS, CBS e IS. Alguns valores e alíquotas podem vir vazios mesmo quando o XML tem os grupos oficiais, incluindo o IBS estadual dentro de `IBSCBS/gIBSCBS/gIBSUF` no item. | Compare itens e totais retornados com o XML. A autorização fiscal e a validação das regras do leiaute são verificações próprias. [Módulo de NF-e](../modules/nfe.md) |
+| Plataforma de pagamentos ou ERP de serviços | Defina o município, o emissor e o código de serviço. A ferramenta `consultar_nfse` usa produção e não tem opção de ambiente. Para testar conciliação, use dados sintéticos. O fluxo de emissão nacional Sefin v2 está em desenvolvimento. | Valide a cobrança e o tomador cadastrado, trate reentregas sem duplicar, obtenha aprovação humana para emissão e vincule a chave ao pedido. [PR de cobertura da NFS-e][nfse-pr] · [Portal NFS-e][nfse] |
 | Escritório ou equipe financeira que compara cenários | Use `simular_transicao_reforma_tributaria` para projeção e `compare_tax_regimes` para comparação de regimes. | Guarde entradas, premissas e data da análise com o resultado. [Comparativo de regimes](../agentic/regimes.md) |
 
 Use dados sintéticos no primeiro teste. Para dados fiscais reais, execute em ambiente com controle de acesso e guarde XMLs e certificados no ambiente autorizado do contribuinte. Envie relatos reproduzíveis com a versão do MCP, a ferramenta, o resultado esperado e um exemplo sintético. [Abrir issue no GitHub][issues]
@@ -31,6 +31,8 @@ Use dados sintéticos no primeiro teste. Para dados fiscais reais, execute em am
 
 O Portal da NF-e anunciou três etapas de implantação em produção para a **NT 2025.002 v1.60**: 14/12/2026, 22/03/2027 e 26/04/2027. A primeira inclui novos campos no XML e ajustes de validação. Confira a etapa aplicável antes de atualizar o integrador. [Aviso de 04/12/2026][aviso-nfe]
 
+A **v1.61**, publicada em 09/12/2026, traz 11 ajustes de validação com implantação imediata em homologação e em produção. A versão cria a regra `UB122-12`, altera oito e remove duas. As três etapas acima seguem no cronograma. [NT 2025.002 v1.61, cronograma][nt-2025-002-v161]
+
 O Ato Técnico Conjunto nº 14/2026 também aprovou a **NT 2026.011 v1.00**, que consolida os eventos da Reforma Tributária na NF-e e na NFC-e e introduz novos eventos, e a **NT 2026.010 v1.10**, que atualiza o leiaute do DANFE. A cobertura desses eventos e da geração do DANFE está fora do teste de leitura com `parse_nfe_xml`. [Ato nº 14][ato14] · [Eventos][nt-eventos] · [DANFE][nt-danfe]
 
 ## Próximas entregas para 2027
@@ -38,7 +40,7 @@ O Ato Técnico Conjunto nº 14/2026 também aprovou a **NT 2026.011 v1.00**, que
 | Prioridade | Entrega | Critério de conclusão |
 | --- | --- | --- |
 | 1 | NFS-e Nacional. Consulta por chave, recuperação por DPS e emissão em produção restrita, com leiaute 1.02 e convivência com 1.01. | Contratos oficiais verificados, nota de teste consultada com certificado autorizado e reconciliação sem duplicidade. [NT 009][nfse] |
-| 2 | NF-e e NFC-e. Revisar extração e validação dos grupos da Reforma Tributária contra a Nota Técnica 2025.002 v1.60. | Testes com XMLs sintéticos por versão e regressão para documentos anteriores. Cobertura publicada por operação. [Ato Técnico Conjunto nº 14/2026][ato14] |
+| 2 | NF-e e NFC-e. Revisar extração e validação dos grupos da Reforma Tributária contra o leiaute da NT 2025.002 v1.60 e as regras atualizadas na v1.61. | Testes com XMLs sintéticos por versão e regressão para documentos anteriores. Cobertura publicada por operação. [Ato Técnico Conjunto nº 14/2026][ato14] |
 | 3 | CT-e e SPED. Mapear os leiautes aplicáveis, começando pelas lacunas de leitura que afetam os integradores. | Cada regra entregue tem fonte oficial, vigência, exemplo sintético e teste de regressão. [Cronograma oficial][cronograma] |
 
 O cronograma tem datas diferentes por documento, operação e perfil. Os portais oficiais são a referência de vigência. A publicação de uma Nota Técnica e a entrega da cobertura correspondente no MCP são marcos distintos.
@@ -51,3 +53,4 @@ O cronograma tem datas diferentes por documento, operação e perfil. Os portais
 [aviso-nfe]: https://www.nfe.fazenda.gov.br/portal/informe.aspx?AspxAutoDetectCookieSupport=1&ehCTG=false
 [nt-eventos]: https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=lCYgbVn2A%2FA%3D
 [nt-danfe]: https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=bKlqICSxX2g%3D
+[nt-2025-002-v161]: https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2025.002_v1.61_RTC_NF-e_IBS_CBS_IS.pdf#page=7
