@@ -17,6 +17,8 @@ async def test_transicao_mcp_sem_dupla_contagem() -> None:
         assert r["carga_regime_novo_pct"] == 8.8
         assert r["carga_total_reais"] == 208000
         assert "0,05%" in r["nota_ano"]
+    assert anos[2026]["compensacao_assumida_pct"] == 1
+    assert all(r["compensacao_assumida_pct"] == 0 for r in list(anos.values())[1:])
     assert anos[2026]["ibs_pct"] == 0.1
     assert anos[2026]["cbs_pct"] == 0.9
     assert anos[2026]["carga_regime_novo_pct"] == 0

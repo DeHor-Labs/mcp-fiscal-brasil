@@ -92,6 +92,9 @@ class ResultadoAnual(BaseModel):
     """Estimativa de carga tributaria para um ano especifico da transicao."""
 
     ano: int = Field(description="Ano de referencia (2026-2033).")
+    compensacao_assumida_pct: float = Field(
+        description="Redução hipotética da carga bruta em pontos percentuais."
+    )
     ibs_pct: float = Field(description="IBS bruto do cenário em %, antes de compensações.")
     cbs_pct: float = Field(description="CBS bruta do cenário em %, antes de compensações.")
     ibs_estadual_pct: float | None = None
@@ -212,17 +215,11 @@ def _nota_para_ano(ano: int, regime_atual: str) -> str:
             "Teste do regime regular com CBS de 0,9% e IBS estadual de 0,1%. "
             "A simulação pressupõe impacto adicional líquido zero (art. 348)."
         ),
-        2029: (
-            "Inicio da reducao do ICMS/ISS: tributos estaduais/municipais recuam "
-            "para 90% e IBS assume 10% da carga de referencia."
-        ),
-        2030: "ICMS/ISS reduzidos para 80%; IBS assume 20% da carga de referencia.",
-        2031: "ICMS/ISS reduzidos para 70%; IBS assume 30% da carga de referencia.",
-        2032: "ICMS/ISS reduzidos para 60%; IBS assume 40% da carga de referencia.",
-        2033: (
-            "Extincao de ICMS e ISS. IBS pleno. "
-            "Novo sistema de tributacao sobre consumo entra em vigor integral."
-        ),
+        2029: "ICMS e ISS caem para 90% das alíquotas de origem. O cenário usa 10% da referência estimada de IBS.",
+        2030: "ICMS e ISS caem para 80% das alíquotas de origem. O cenário usa 20% da referência estimada de IBS.",
+        2031: "ICMS e ISS caem para 70% das alíquotas de origem. O cenário usa 30% da referência estimada de IBS.",
+        2032: "ICMS e ISS caem para 60% das alíquotas de origem. O cenário usa 40% da referência estimada de IBS.",
+        2033: "Extinção de ICMS e ISS. A simulação aplica as referências integrais estimadas de IBS e CBS.",
     }
     return notas.get(ano, "")
 
@@ -263,6 +260,7 @@ def _calcular_ano(
 
     return ResultadoAnual(
         ano=ano,
+        compensacao_assumida_pct=round(ibs + cbs - carga_nova_pct, 4),
         ibs_pct=round(ibs, 4),
         cbs_pct=round(cbs, 4),
         ibs_estadual_pct=estadual,
