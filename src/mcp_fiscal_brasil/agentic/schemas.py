@@ -65,7 +65,9 @@ class TaxRegimeOption(BaseModel):
     """Comparativo de um regime tributário para um cenário especifico."""
 
     regime: Literal["simples_nacional", "lucro_presumido", "lucro_real", "mei"]
-    aplicavel: bool = Field(description="Se o regime e legalmente acessivel ao perfil.")
+    aplicavel: bool = Field(
+        description="Se passa pelo filtro de faturamento. Confirme os demais requisitos."
+    )
     motivo_inaplicavel: str | None = Field(
         default=None,
         description="Quando aplicavel=False, motivo curto (ex: faturamento excede limite).",
@@ -79,6 +81,27 @@ class TaxRegimeOption(BaseModel):
     )
     pros: list[str] = Field(default_factory=list, description="Vantagens do regime.")
     contras: list[str] = Field(default_factory=list, description="Desvantagens do regime.")
+
+
+class MemoriaSimples(BaseModel):
+    """Estimativa anual com RBT12 constante, antes de tributos fora do DAS."""
+
+    anexo: Literal["I", "II", "III", "IV", "V"]
+    faixa: int
+    aliquota_nominal_pct: float
+    parcela_a_deduzir: float
+    reducao_exportacao: float
+    das_anual: float
+
+
+class CustoFatorR(BaseModel):
+    """Cenário alternativo com um novo pró-labore mensal uniforme em 2026."""
+
+    pro_labore_mensal: float
+    inss_mensal: float
+    irrf_mensal: float
+    das_anexo_iii_anual: float
+    economia_liquida_anual: float
 
 
 class TaxRegimeComparison(BaseModel):
@@ -96,10 +119,13 @@ class TaxRegimeComparison(BaseModel):
     opcoes: list[TaxRegimeOption] = Field(
         description="Opcoes avaliadas, do mais ao menos vantajoso."
     )
-    melhor_opcao: Literal["simples_nacional", "lucro_presumido", "lucro_real", "mei"] = Field(
-        description="Regime recomendado considerando aplicabilidade e custo."
-    )
-    economia_anual_vs_pior: float = Field(
+    simples: MemoriaSimples | None = None
+    fator_r: CustoFatorR | None = None
+    fontes: list[str] = Field(default_factory=list)
+    melhor_opcao: Literal[
+        "simples_nacional", "lucro_presumido", "lucro_real", "mei", "indeterminado"
+    ] = Field(description="Regime recomendado considerando aplicabilidade e custo.")
+    economia_anual_vs_pior: float | None = Field(
         description="Economia anual estimada do melhor versus pior regime aplicavel."
     )
     observacoes: str = Field(
@@ -187,7 +213,9 @@ class SPEDSummary(BaseModel):
     """Sumario executivo de um arquivo SPED."""
 
     arquivo: str = Field(description="Nome do arquivo SPED analisado.")
-    tipo: Literal["fiscal", "contribuicoes", "ecf", "ecd"] = Field(description="Tipo do SPED.")
+    tipo: Literal["fiscal", "contribuicoes", "ecf", "ecd", "desconhecido"] = Field(
+        description="Tipo do SPED."
+    )
     periodo_inicio: date | None = None
     periodo_fim: date | None = None
     total_registros: int = Field(ge=0, description="Numero total de registros válidos.")

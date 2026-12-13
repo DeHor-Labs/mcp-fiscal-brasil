@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Literal
 
@@ -14,16 +15,17 @@ from ..sped.tools import (
     CAMPO_E110_TOT_DEBITOS,
     CAMPO_VALOR,
     REGIME_0110,
+    _parse_abertura,
     _parse_linha_sped,
-    _to_float,
     analisar_sped,
+    valor_monetario,
 )
 from .schemas import SPEDSummary
 
 logger = get_logger(__name__)
 
 
-_TIPO_MAP: dict[str, Literal["fiscal", "contribuicoes", "ecf", "ecd"]] = {
+_TIPO_MAP: dict[str, Literal["fiscal", "contribuicoes", "ecf", "ecd", "desconhecido"]] = {
     "EFD-ICMS-IPI": "fiscal",
     "EFD-Contribuicoes": "contribuicoes",
     "ECD": "ecd",
@@ -31,7 +33,7 @@ _TIPO_MAP: dict[str, Literal["fiscal", "contribuicoes", "ecf", "ecd"]] = {
 }
 
 # Mapeamento de registro -> chave de métrica no SPEDSummary.metricas_chave.
-# Usado apenas para M210 e M610 (VL_CONT_PER, valor a recolher do período).
+# Usado apenas para M210 e M610 (VL_CONT_PER, contribuição do período).
 # O registro E110 é processado separadamente porque expõe dois campos distintos.
 _METRICA_REGISTRO: dict[str, str] = {
     "M210": "pis_total",
@@ -39,7 +41,9 @@ _METRICA_REGISTRO: dict[str, str] = {
 }
 
 
-def _extrair_metricas_financeiras(conteudo: str) -> dict[str, float]:
+def _extrair_metricas_financeiras(
+    conteudo: str, avisos: list[str] | None = None
+) -> dict[str, float]:
     """Extrai e soma valores monetários de registros fiscais relevantes.
 
     Varre as linhas do arquivo SPED uma única vez, acumulando os valores
@@ -47,16 +51,15 @@ def _extrair_metricas_financeiras(conteudo: str) -> dict[str, float]:
     Também captura o regime PIS/COFINS do registro 0110.
 
     Semântica dos valores retornados (importante para comparações):
-      - pis_total, cofins_total e icms_a_recolher são valores A RECOLHER do
-        período, já líquidos de créditos e deduções. São comparáveis entre si.
+      - pis_total e cofins_total são contribuições do período antes do desconto
+        de créditos. Não equivalem necessariamente ao saldo a recolher.
       - icms_total_debitos é o total BRUTO de débitos por saídas/prestações,
         ANTES de subtrair créditos e deduções. Serve como informativo sobre o
         volume de operações tributadas, mas NÃO deve ser somado aos demais para
         calcular carga fiscal total.
 
-    Fontes dos campos (Guia Prático EFD ICMS/IPI, Ato COTEPE/ICMS 44/2018):
-      M210 campo 7 (índice 6) = VL_CONT_PER  - PIS a recolher no período
-      M610 campo 7 (índice 6) = VL_CONT_PER  - COFINS a recolher no período
+    Guias práticos da EFD Contribuições 1.35 e EFD ICMS/IPI 3.2.2:
+      M210 e M610 campo 16 (13 até 2018) = VL_CONT_PER
       E110 campo 2 (índice 0) = VL_TOT_DEBITOS   - débitos BRUTOS de ICMS
       E110 campo 13 (índice 11) = VL_ICMS_RECOLHER - ICMS a recolher (líquido)
 
@@ -65,11 +68,11 @@ def _extrair_metricas_financeiras(conteudo: str) -> dict[str, float]:
 
     Returns:
         Dicionário com as métricas extraídas:
-          - pis_total: soma de VL_CONT_PER de todos os M210 (a recolher no período)
-          - cofins_total: soma de VL_CONT_PER de todos os M610 (a recolher no período)
+          - pis_total: soma de VL_CONT_PER de todos os M210
+          - cofins_total: soma de VL_CONT_PER de todos os M610
           - icms_total_debitos: soma de VL_TOT_DEBITOS do E110 (débitos BRUTOS, informativo)
           - icms_a_recolher: soma de VL_ICMS_RECOLHER do E110 (valor líquido a recolher)
-          - regime_pis_cofins: 0.0=nao detectado, 1.0=cumulativo, 2.0=nao-cumulativo
+          - regime_pis_cofins: 0.0=nao detectado, 1.0=não cumulativo, 2.0=cumulativo, 3.0=ambos
     """
     acumuladores: dict[str, float] = {
         "pis_total": 0.0,
@@ -79,7 +82,19 @@ def _extrair_metricas_financeiras(conteudo: str) -> dict[str, float]:
         "regime_pis_cofins": 0.0,
     }
 
-    for linha in conteudo.strip().splitlines():
+    def acumular(metrica: str, indice: int, campos: list[str], numero: int) -> None:
+        valor = valor_monetario(campos[indice + 1]) if len(campos) > indice + 1 else None
+        if valor is None or not math.isfinite(acumuladores[metrica] + valor):
+            if avisos is not None:
+                avisos.append(
+                    f"{campos[0]} na linha {numero}, campo {indice + 2} ausente ou inválido. "
+                    f"Total parcial em {metrica}."
+                )
+            return
+        acumuladores[metrica] += valor
+
+    tamanhos: tuple[int, ...] = (13, 16)
+    for numero, linha in enumerate(conteudo.splitlines(), 1):
         linha = linha.strip()
         if not linha:
             continue
@@ -90,30 +105,29 @@ def _extrair_metricas_financeiras(conteudo: str) -> dict[str, float]:
         registro = campos[0]
         campos_dados = campos[1:]  # sem o campo REG
 
-        if registro in CAMPO_VALOR:
-            idx = CAMPO_VALOR[registro]
-            if idx < len(campos_dados):
-                metrica = _METRICA_REGISTRO[registro]
-                acumuladores[metrica] += _to_float(campos_dados[idx])
+        if registro == "0000":
+            # Uma linha moderna truncada pode ter exatamente 13 campos.
+            tipo, abertura = _parse_abertura(campos)
+            tamanhos = (13, 16)
+            if tipo == "EFD-Contribuicoes" and abertura and abertura.periodo_inicial:
+                tamanhos = (13,) if abertura.periodo_inicial.year < 2019 else (16,)
+        elif registro in CAMPO_VALOR:
+            if len(campos) not in tamanhos:
+                if avisos is not None:
+                    avisos.append(
+                        f"{registro} na linha {numero} ignorado por leiaute inválido. Total parcial."
+                    )
+                continue
+            idx = 11 if len(campos) == 13 else CAMPO_VALOR[registro]
+            acumular(_METRICA_REGISTRO[registro], idx, campos, numero)
 
         elif registro == "E110":
-            # VL_TOT_DEBITOS: débitos BRUTOS (campo 02, índice 0) - informativo
-            if CAMPO_E110_TOT_DEBITOS < len(campos_dados):
-                acumuladores["icms_total_debitos"] += _to_float(
-                    campos_dados[CAMPO_E110_TOT_DEBITOS]
-                )
-            # VL_ICMS_RECOLHER: valor líquido a recolher (campo 13, índice 11)
-            if CAMPO_E110_RECOLHER < len(campos_dados):
-                acumuladores["icms_a_recolher"] += _to_float(campos_dados[CAMPO_E110_RECOLHER])
+            acumular("icms_total_debitos", CAMPO_E110_TOT_DEBITOS, campos, numero)
+            acumular("icms_a_recolher", CAMPO_E110_RECOLHER, campos, numero)
 
         elif registro == "0110" and CAMPO_0110_REGIME < len(campos_dados):
             cod = campos_dados[CAMPO_0110_REGIME].strip()
             if cod in REGIME_0110:
-                # Semântica: o ÚLTIMO registro 0110 encontrado vence, o que é
-                # correto para arquivos de período único. Em arquivos multi-período
-                # (concatenados), pode haver mais de um 0110; se os regimes
-                # diferirem, registramos aviso pois a comparação entre períodos
-                # pode ser inválida.
                 anterior = acumuladores["regime_pis_cofins"]
                 novo = float(cod)
                 if anterior != 0.0 and anterior != novo:
@@ -140,14 +154,13 @@ async def summarize_sped(file_path: str | Path) -> SPEDSummary:
     período, empresa, total de registros e produz resumo em pt-BR.
 
     Para EFD-Contribuicoes extrai pis_total (M210 VL_CONT_PER) e
-    cofins_total (M610 VL_CONT_PER) - ambos valores a recolher no período.
+    cofins_total (M610 VL_CONT_PER) - ambos antes do desconto de créditos.
     Para EFD ICMS/IPI extrai dois campos do E110:
-      - icms_a_recolher (VL_ICMS_RECOLHER, campo 13): valor LÍQUIDO a recolher,
-        comparável com pis_total e cofins_total.
+      - icms_a_recolher (VL_ICMS_RECOLHER, campo 13): valor líquido a recolher.
       - icms_total_debitos (VL_TOT_DEBITOS, campo 02): total BRUTO de débitos
         por saídas/prestações, informativo, NÃO comparável com os demais.
     O regime PIS/COFINS (0110 COD_INC_TRIB) é capturado como regime_pis_cofins
-    (1.0=cumulativo, 2.0=nao-cumulativo).
+    (1.0=não cumulativo, 2.0=cumulativo, 3.0=ambos).
 
     Args:
         file_path: Caminho para arquivo .txt do SPED.
@@ -164,9 +177,11 @@ async def summarize_sped(file_path: str | Path) -> SPEDSummary:
     path = validar_caminho_arquivo(file_path, label="Arquivo SPED")
     conteudo = path.read_text(encoding="latin-1")
     analise = await analisar_sped(conteudo, nome_arquivo=path.name)
-    metricas_financeiras = _extrair_metricas_financeiras(conteudo)
+    if analise.resumo and analise.resumo.tipos_registros.get("0000", 0) > 1:
+        raise ValueError("Mais de um registro 0000. Envie uma escrituração por arquivo.")
+    metricas_financeiras = _extrair_metricas_financeiras(conteudo, analise.avisos)
 
-    tipo_norm = _TIPO_MAP.get(analise.tipo_sped, "fiscal")
+    tipo_norm = _TIPO_MAP.get(analise.tipo_sped, "desconhecido")
 
     cnpj = None
     razao = None
@@ -208,7 +223,7 @@ async def summarize_sped(file_path: str | Path) -> SPEDSummary:
     empresa_str = f" para {razao}" if razao else ""
     regime_str = ""
     cod_regime = int(metricas_financeiras.get("regime_pis_cofins", 0.0))
-    if cod_regime in (1, 2):
+    if str(cod_regime) in REGIME_0110:
         nome_regime = REGIME_0110.get(str(cod_regime), "")
         regime_str = f" Regime PIS/COFINS: {nome_regime}."
 

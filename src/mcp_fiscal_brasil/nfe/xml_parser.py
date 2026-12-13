@@ -105,6 +105,15 @@ def _xpath_text_any(
     return xpath_text(element, namespaced_xpath, ns) or xpath_text(element, plain_xpath, {})
 
 
+def _campo_rtc(element: etree._Element | None, ns: dict[str, str], *paths: str) -> str | None:
+    """Prioriza a hierarquia do PL 010g e aceita os caminhos legados."""
+    for path in paths:
+        node = _find_any(element, "nfe:" + path.replace("/", "/nfe:"), path, ns)
+        if node is not None and node.text is not None:
+            return str(node.text).strip()
+    return None
+
+
 def _safe_float(value: str | None) -> float | None:
     if value is None:
         return None
@@ -167,20 +176,18 @@ def _parse_item(det: etree._Element, ns: dict[str, str]) -> ItemNFe:
         # Simples/MEI em 04/01/2027.
         ibscbs_el = _find_any(imposto, "nfe:IBSCBS", "IBSCBS", ns)
         if ibscbs_el is not None:
-            # NT v1.40 usa tanto IBSUF quanto gIBSUF - aceita ambas as variantes.
-            # Usa is not None explícito pra evitar FutureWarning do lxml (truth-testing).
-            _ibsuf_g = _find_any(ibscbs_el, "nfe:gIBSUF", "gIBSUF", ns)
-            ibsuf_el = (
-                _ibsuf_g if _ibsuf_g is not None else _find_any(ibscbs_el, "nfe:IBSUF", "IBSUF", ns)
-            )
-            _ibsmun_g = _find_any(ibscbs_el, "nfe:gIBSMun", "gIBSMun", ns)
-            ibsmun_el = (
-                _ibsmun_g
-                if _ibsmun_g is not None
-                else _find_any(ibscbs_el, "nfe:IBSMun", "IBSMun", ns)
-            )
-            _cbs_g = _find_any(ibscbs_el, "nfe:gCBS", "gCBS", ns)
-            cbs_el = _cbs_g if _cbs_g is not None else _find_any(ibscbs_el, "nfe:CBS", "CBS", ns)
+            grupo = _find_any(ibscbs_el, "nfe:gIBSCBS", "gIBSCBS", ns)
+            if grupo is None:
+                grupo = ibscbs_el
+            ibsuf_el = _find_any(grupo, "nfe:gIBSUF", "gIBSUF", ns)
+            if ibsuf_el is None:
+                ibsuf_el = _find_any(grupo, "nfe:IBSUF", "IBSUF", ns)
+            ibsmun_el = _find_any(grupo, "nfe:gIBSMun", "gIBSMun", ns)
+            if ibsmun_el is None:
+                ibsmun_el = _find_any(grupo, "nfe:IBSMun", "IBSMun", ns)
+            cbs_el = _find_any(grupo, "nfe:gCBS", "gCBS", ns)
+            if cbs_el is None:
+                cbs_el = _find_any(grupo, "nfe:CBS", "CBS", ns)
 
         # IS (Imposto Seletivo) é IRMÃO de IBSCBS em det/imposto/IS per NT 2025.002.
         # Como fallback, busca também dentro de IBSCBS para compatibilidade
@@ -205,19 +212,15 @@ def _parse_item(det: etree._Element, ns: dict[str, str]) -> ItemNFe:
         aliquota_icms=_safe_float(_xpath_text_any(icms_el, "nfe:pICMS/text()", "pICMS/text()", ns)),
         valor_icms=_safe_float(_xpath_text_any(icms_el, "nfe:vICMS/text()", "vICMS/text()", ns)),
         # Reforma Tributária - IBS/CBS/IS (opcionais)
-        aliquota_ibs_uf=_safe_float(
-            _xpath_text_any(ibsuf_el, "nfe:pAliq/text()", "pAliq/text()", ns)
-        ),
+        aliquota_ibs_uf=_safe_float(_campo_rtc(ibsuf_el, ns, "pIBSUF", "pAliq")),
         valor_ibs_uf=_safe_float(
             _xpath_text_any(ibsuf_el, "nfe:vIBSUF/text()", "vIBSUF/text()", ns)
         ),
-        aliquota_ibs_mun=_safe_float(
-            _xpath_text_any(ibsmun_el, "nfe:pAliq/text()", "pAliq/text()", ns)
-        ),
+        aliquota_ibs_mun=_safe_float(_campo_rtc(ibsmun_el, ns, "pIBSMun", "pAliq")),
         valor_ibs_mun=_safe_float(
             _xpath_text_any(ibsmun_el, "nfe:vIBSMun/text()", "vIBSMun/text()", ns)
         ),
-        aliquota_cbs=_safe_float(_xpath_text_any(cbs_el, "nfe:pAliq/text()", "pAliq/text()", ns)),
+        aliquota_cbs=_safe_float(_campo_rtc(cbs_el, ns, "pCBS", "pAliq")),
         valor_cbs=_safe_float(_xpath_text_any(cbs_el, "nfe:vCBS/text()", "vCBS/text()", ns)),
         # IS usa pIS/vIS (não pAliq como IBS/CBS) - NT 2025.002 seção UB04
         aliquota_is=_safe_float(_xpath_text_any(is_el, "nfe:pIS/text()", "pIS/text()", ns)),
@@ -305,26 +308,19 @@ def parse_nfe_xml(xml_content: str | bytes, chave: str) -> NFeResponse:
 
     # Totais Reforma Tributária (NT 2025.002 - Grupo W03/IBSCBSTot) - opcionais
     totais_reforma = None
-    if total_reforma is not None:
+    total_is = _campo_rtc(inf_nfe, ns, "total/ISTot/vIS", "total/IBSCBSTot/vIS")
+    if total_reforma is not None or total_is is not None:
         totais_reforma = TotaisReformaNFe(
             base_calculo_ibscbs=_safe_float(
                 _xpath_text_any(total_reforma, "nfe:vBCIBSCBS/text()", "vBCIBSCBS/text()", ns)
             ),
-            valor_ibs_uf=_safe_float(
-                _xpath_text_any(total_reforma, "nfe:vIBSUF/text()", "vIBSUF/text()", ns)
-            ),
+            valor_ibs_uf=_safe_float(_campo_rtc(total_reforma, ns, "gIBS/gIBSUF/vIBSUF", "vIBSUF")),
             valor_ibs_mun=_safe_float(
-                _xpath_text_any(total_reforma, "nfe:vIBSMun/text()", "vIBSMun/text()", ns)
+                _campo_rtc(total_reforma, ns, "gIBS/gIBSMun/vIBSMun", "vIBSMun")
             ),
-            valor_ibs=_safe_float(
-                _xpath_text_any(total_reforma, "nfe:vIBS/text()", "vIBS/text()", ns)
-            ),
-            valor_cbs=_safe_float(
-                _xpath_text_any(total_reforma, "nfe:vCBS/text()", "vCBS/text()", ns)
-            ),
-            valor_is=_safe_float(
-                _xpath_text_any(total_reforma, "nfe:vIS/text()", "vIS/text()", ns)
-            ),
+            valor_ibs=_safe_float(_campo_rtc(total_reforma, ns, "gIBS/vIBS", "vIBS")),
+            valor_cbs=_safe_float(_campo_rtc(total_reforma, ns, "gCBS/vCBS", "vCBS")),
+            valor_is=_safe_float(total_is),
         )
 
     return NFeResponse(

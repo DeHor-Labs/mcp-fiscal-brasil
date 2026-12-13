@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import asyncio
 from typing import Any
 
 from mcp_fiscal_brasil._core import get_logger
 
 from ..cnpj.client import CNPJClient
-from ..mei.client import MEIClient
+from ..empresa.client import indicadores_regime
 from ..shared.validators import normalizar_cnpj
 from ..simples.client import SimplesClient
 from .schemas import ComplianceFinding, ComplianceReport, RiskLevel
@@ -67,7 +66,7 @@ async def analyze_cnpj_compliance(cnpj: str) -> ComplianceReport:
     """
     Analise consolidada de compliance fiscal de um CNPJ brasileiro.
 
-    Consulta em paralelo: dados cadastrais (Receita), regime Simples Nacional,
+    Consulta: dados cadastrais (Receita), regime Simples Nacional,
     status MEI, CNAE principal e secundarios. Retorna um relatório unico com
     score 0-100, risco classificado e achados acionaveis.
 
@@ -97,20 +96,7 @@ async def analyze_cnpj_compliance(cnpj: str) -> ComplianceReport:
     logger.info("compliance_analysis_started", cnpj=cnpj_limpo)
 
     cnpj_client = CNPJClient()
-    simples_client = SimplesClient()
-    mei_client = MEIClient()
-
-    resultados = await asyncio.gather(
-        _consultar_seguro(cnpj_client.consultar(cnpj_limpo), "cnpj"),
-        _consultar_seguro(simples_client.get_simples_status(cnpj_limpo), "simples"),
-        _consultar_seguro(mei_client.get_mei_status(cnpj_limpo), "mei"),
-    )
-    dados = dict(resultados)
-
-    cnpj_data = dados.get("cnpj")
-    simples_data = dados.get("simples")
-    mei_data = dados.get("mei")
-
+    _, cnpj_data = await _consultar_seguro(cnpj_client.consultar(cnpj_limpo), "cnpj")
     if cnpj_data is None:
         raise RuntimeError(
             f"Não foi possivel consultar dados do CNPJ {cnpj_limpo} em nenhuma fonte"
@@ -138,9 +124,10 @@ async def analyze_cnpj_compliance(cnpj: str) -> ComplianceReport:
     fontes_ok.append(getattr(cnpj_data, "origem", "Receita"))
 
     # Regime tributário
-    if simples_data is not None:
+    simples, mei = await indicadores_regime(cnpj_data, SimplesClient())
+    if simples is not None:
         fontes_ok.append("Simples Nacional")
-        if not simples_data.simples_nacional:
+        if not simples:
             achados.append(
                 ComplianceFinding(
                     categoria="regime_tributario",
@@ -150,7 +137,7 @@ async def analyze_cnpj_compliance(cnpj: str) -> ComplianceReport:
                 )
             )
 
-    if mei_data is not None:
+    if mei is not None:
         fontes_ok.append("MEI Receita")
 
     # CNAE - sem flag por enquanto, mas registra como achado informativo

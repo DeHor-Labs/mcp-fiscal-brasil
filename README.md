@@ -32,6 +32,8 @@
 
 ---
 
+[Conferir a reforma, os dados de origem e as escalas](docs/agentic/confiabilidade.md) · [Simular regimes e Fator R](docs/agentic/regimes.md)
+
 ## Início rápido
 
 ```bash

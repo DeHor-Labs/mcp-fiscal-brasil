@@ -40,7 +40,7 @@ def register(app: Any) -> None:
     @app.tool(
         name="buscar_cnae",
         description=(
-            "Busca atividades econômicas CNAE por texto na descrição. "
+            "Busca atividades econômicas CNAE por texto na descrição ou nas atividades do IBGE. "
             "Retorna lista de subclasses que correspondem ao termo pesquisado. "
             "Útil para encontrar o código CNAE a partir do ramo de atividade desejado."
         ),
@@ -49,7 +49,7 @@ def register(app: Any) -> None:
         """Busca atividades economicas CNAE por texto na descricao.
 
         Pesquisa na tabela de subclasses CNAE do IBGE e retorna todas as atividades
-        cuja descricao contenha o termo informado.
+        cuja descrição ou lista de atividades contenha o termo informado.
 
         Args:
             texto: Termo para busca na descricao das atividades (ex: 'software', 'restaurante').
