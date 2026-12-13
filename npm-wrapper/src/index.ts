@@ -35,7 +35,7 @@ export interface RegimesComparison {
   cenario_faturamento_anual: number;
   cenario_setor: string;
   melhor_opcao: string;
-  economia_anual_vs_pior: number;
+  economia_anual_vs_pior?: number;
   opcoes: Array<Record<string, unknown>>;
   observacoes: string;
 }

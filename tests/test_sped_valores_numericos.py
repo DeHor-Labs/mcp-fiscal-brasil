@@ -390,11 +390,19 @@ async def test_contribuicoes_ate_2018(tmp_path: Path) -> None:
     assert (await summarize_sped(str(arquivo))).metricas_chave["pis_total"] == 1550.0
 
 
-async def test_registro_moderno_truncado_nao_usa_indice_antigo(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "abertura",
+    [
+        "|0000|006|0|||01012026|31012026|INDUSTRIA TESTE LTDA|11222333000181|RS|4311700||00|0|",
+        "|0000|006|0|||01012026|31012026|",
+    ],
+)
+async def test_registro_moderno_truncado_nao_usa_indice_antigo(
+    tmp_path: Path, abertura: str
+) -> None:
     arquivo = tmp_path / "truncado.txt"
     arquivo.write_text(
-        """\
-|0000|006|0|||01012026|31012026|INDUSTRIA TESTE LTDA|11222333000181|RS|4311700||00|0|
+        f"""{abertura}
 |M210|01|100000,00|100000,00|0,00|0,00|100000,00|1,6500|0|0|1650,00|100,00|200,00|
 |9999|3|
 """,

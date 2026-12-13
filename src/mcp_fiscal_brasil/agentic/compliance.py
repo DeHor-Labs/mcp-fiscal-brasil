@@ -124,21 +124,18 @@ async def analyze_cnpj_compliance(cnpj: str) -> ComplianceReport:
     fontes_ok.append(getattr(cnpj_data, "origem", "Receita"))
 
     # Regime tributário
-    simples, mei = await indicadores_regime(cnpj_data, SimplesClient())
-    if simples is not None:
-        fontes_ok.append("Simples Nacional")
-        if not simples:
-            achados.append(
-                ComplianceFinding(
-                    categoria="regime_tributario",
-                    severidade="baixo",
-                    titulo="Não optante pelo Simples Nacional",
-                    detalhe="Empresa não consta como optante do Simples Nacional.",
-                )
+    simples, _, fonte_complementar = await indicadores_regime(cnpj_data, SimplesClient())
+    if fonte_complementar:
+        fontes_ok.append(fonte_complementar)
+    if simples is False:
+        achados.append(
+            ComplianceFinding(
+                categoria="regime_tributario",
+                severidade="baixo",
+                titulo="Não optante pelo Simples Nacional",
+                detalhe="Empresa não consta como optante do Simples Nacional.",
             )
-
-    if mei is not None:
-        fontes_ok.append("MEI Receita")
+        )
 
     # CNAE - sem flag por enquanto, mas registra como achado informativo
     if cnpj_data.atividade_principal:

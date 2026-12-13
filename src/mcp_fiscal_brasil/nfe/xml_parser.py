@@ -110,7 +110,9 @@ def _campo_rtc(element: etree._Element | None, ns: dict[str, str], *paths: str) 
     for path in paths:
         node = _find_any(element, "nfe:" + path.replace("/", "/nfe:"), path, ns)
         if node is not None and node.text is not None:
-            return str(node.text).strip()
+            texto = str(node.text).strip()
+            if texto:
+                return texto
     return None
 
 

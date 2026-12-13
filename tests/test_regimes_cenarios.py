@@ -36,8 +36,9 @@ def test_das(receita, setor, folha, anexo, aliquota, das):
         assert r.melhor_opcao == "indeterminado"
 
 
-def test_anexo_iv_independe_da_folha():
-    r = compare_tax_regimes(4500000, "serviços", 0, anexo_servicos="IV")
+@pytest.mark.parametrize("folha", [0, 1_260_000])
+def test_anexo_iv_independe_da_folha(folha):
+    r = compare_tax_regimes(4500000, "serviços", folha, anexo_servicos="IV")
     assert r.simples.anexo == "IV"
     assert r.simples.das_anual == 657000
     assert "CPP" in r.observacoes
@@ -143,3 +144,18 @@ def test_margem_zero_na_exportacao():
     r = compare_tax_regimes(450000, "serviços", exportacao_servicos=True, margem_lucro_real=0)
     assert r.melhor_opcao == "lucro_real"
     assert r.opcoes[0].imposto_anual_estimado == 0
+
+
+@pytest.mark.parametrize("exportacao,desconto,liquido", [(False, 0, 0.17), (True, 0.09, 0.08)])
+def test_reducao_concilia_em_centavos(exportacao, desconto, liquido):
+    r = compare_tax_regimes(2.75, "serviços", anexo_servicos="III", exportacao_servicos=exportacao)
+    assert r.simples.reducao_exportacao == desconto
+    assert r.simples.das_anual == liquido
+
+
+@pytest.mark.parametrize("anexo", ["III", "IV"])
+def test_exportacao_sexta_faixa_sem_iss_externo(anexo):
+    r = compare_tax_regimes(4_500_000, "serviços", anexo_servicos=anexo, exportacao_servicos=True)
+    assert "sublimite" not in r.observacoes
+    assert (r.melhor_opcao == "indeterminado") == (anexo == "IV")
+    assert (r.economia_anual_vs_pior is None) == (anexo == "IV")

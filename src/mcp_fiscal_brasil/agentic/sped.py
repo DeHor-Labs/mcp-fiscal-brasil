@@ -93,7 +93,7 @@ def _extrair_metricas_financeiras(
             return
         acumuladores[metrica] += valor
 
-    tamanhos: tuple[int, ...] = (13, 16)
+    tamanho = 16
     for numero, linha in enumerate(conteudo.splitlines(), 1):
         linha = linha.strip()
         if not linha:
@@ -108,17 +108,21 @@ def _extrair_metricas_financeiras(
         if registro == "0000":
             # Uma linha moderna truncada pode ter exatamente 13 campos.
             tipo, abertura = _parse_abertura(campos)
-            tamanhos = (13, 16)
-            if tipo == "EFD-Contribuicoes" and abertura and abertura.periodo_inicial:
-                tamanhos = (13,) if abertura.periodo_inicial.year < 2019 else (16,)
+            antigo = (
+                tipo == "EFD-Contribuicoes"
+                and abertura is not None
+                and abertura.periodo_inicial is not None
+                and abertura.periodo_inicial.year < 2019
+            )
+            tamanho = 13 if antigo else 16
         elif registro in CAMPO_VALOR:
-            if len(campos) not in tamanhos:
+            if len(campos) != tamanho:
                 if avisos is not None:
                     avisos.append(
                         f"{registro} na linha {numero} ignorado por leiaute inválido. Total parcial."
                     )
                 continue
-            idx = 11 if len(campos) == 13 else CAMPO_VALOR[registro]
+            idx = 11 if tamanho == 13 else CAMPO_VALOR[registro]
             acumular(_METRICA_REGISTRO[registro], idx, campos, numero)
 
         elif registro == "E110":

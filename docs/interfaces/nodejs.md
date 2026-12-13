@@ -52,7 +52,11 @@ const regimes = await compareRegimes({
   setor: "serviços",
   folha: 180_000,
 });
-console.log(regimes.melhor_opcao);
+if (regimes.economia_anual_vs_pior === undefined) {
+  console.log(regimes.observacoes);
+} else {
+  console.log(regimes.melhor_opcao, regimes.economia_anual_vs_pior.toFixed(2));
+}
 ```
 
 ## CLI passthrough local

@@ -1,13 +1,20 @@
 """Composição da estimativa na transição, inclusive no contrato MCP."""
 
 import pytest
+from fastmcp import Client
 
 from mcp_fiscal_brasil.agentic.reforma import simular_transicao_reforma_tributaria
-from mcp_fiscal_brasil.server import tool_simular_transicao_reforma_tributaria
+from mcp_fiscal_brasil.server import app
 
 
 async def test_transicao_mcp_sem_dupla_contagem() -> None:
-    resposta = await tool_simular_transicao_reforma_tributaria(1_000_000, "comercio", "Lucro Real")
+    async with Client(app) as client:
+        resultado = await client.call_tool(
+            "simular_transicao_reforma_tributaria",
+            {"faturamento_anual": 1_000_000, "setor": "comercio", "regime_atual": "Lucro Real"},
+        )
+    resposta = resultado.structured_content
+    assert resposta is not None
     anos = {r["ano"]: r for r in resposta["resultados_por_ano"]}
     for ano in (2027, 2028):
         r = anos[ano]

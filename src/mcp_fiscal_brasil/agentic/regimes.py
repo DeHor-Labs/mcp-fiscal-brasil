@@ -71,13 +71,14 @@ def _memoria_simples(
             reducao = teto + (das - teto) * federal / 10000
         else:
             reducao = das * (iss + pis_cofins) / 10000
+    bruto = das.quantize(_CENTAVO, rounding=ROUND_HALF_UP)
     liquido = (das - reducao).quantize(_CENTAVO, rounding=ROUND_HALF_UP)
     return MemoriaSimples(
         anexo=anexo,
         faixa=faixa + 1,
         aliquota_nominal_pct=nominal / 100,
         parcela_a_deduzir=deducao,
-        reducao_exportacao=_reais(das - liquido),
+        reducao_exportacao=float(bruto - liquido),
         das_anual=float(liquido),
     )
 
@@ -322,7 +323,7 @@ def compare_tax_regimes(
     if melhor.regime == "mei":
         notas.append("Confirme se a atividade é permitida ao MEI antes de comparar.")
         incompleto = True
-    if memoria and memoria.faixa == 6:
+    if memoria and memoria.faixa == 6 and not exportacao_servicos:
         notas.append(
             "Acima do sublimite de R$ 3,6 milhões, avalie ICMS ou ISS fora do DAS e o momento do impedimento. A simulação exibe apenas o DAS da sexta faixa."
         )

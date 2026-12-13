@@ -304,7 +304,7 @@ async def test_compliance_simples_data_real_nao_optante_gera_achado() -> None:
 
         report = await analyze_cnpj_compliance("12.345.678/0001-90")
 
-    assert "Simples Nacional" in report.fontes_consultadas
+    assert report.fontes_consultadas == ["ReceitaWS", "BrasilAPI"]
     assert any(a.categoria == "regime_tributario" for a in report.achados)
 
 
@@ -505,3 +505,17 @@ async def test_tool_analyze_cnpj_compliance_aceita_mascara_padrao() -> None:
 
     assert resposta["cnpj"] == "33000167000101"
     mock_tool.assert_awaited_once_with("33.000.167/0001-01")
+
+
+@pytest.mark.parametrize("mei", [True, False])
+async def test_compliance_reutiliza_indicadores_da_fonte_cadastral(mei):
+    cadastro = _cnpj_ativo().model_copy(
+        update={"origem": "cpfcnpj.com.br", "simples_nacional": True, "mei": mei}
+    )
+    with (
+        patch("mcp_fiscal_brasil.cnpj.client.CNPJClient.consultar", return_value=cadastro),
+        patch("mcp_fiscal_brasil.simples.client.SimplesClient.get_simples_status") as consulta,
+    ):
+        report = await analyze_cnpj_compliance(cadastro.cnpj)
+    consulta.assert_not_awaited()
+    assert report.fontes_consultadas == ["cpfcnpj.com.br"]

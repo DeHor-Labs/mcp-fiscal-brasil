@@ -10,28 +10,32 @@ logger = get_logger(__name__)
 
 async def indicadores_regime(
     empresa: CNPJResponse, cliente: SimplesClient
-) -> tuple[bool | None, bool | None]:
-    """Reaproveita o cadastro. Só complementa outra fonte quando faltam opções."""
+) -> tuple[bool | None, bool | None, str | None]:
+    """Retorna Simples, MEI e a fonte complementar que forneceu algum indicador."""
     simples, mei = empresa.simples_nacional, empresa.mei
     if empresa.origem == "BrasilAPI" or (simples is not None and mei is not None):
-        return simples, mei
+        return simples, mei, None
     try:
         status = await cliente.get_simples_status(empresa.cnpj)
     except Exception as exc:
         logger.warning(
             "empresa_simples_fetch_failed", cnpj_prefixo=empresa.cnpj[:8], error=type(exc).__name__
         )
-        return simples, mei
+        return simples, mei, None
     if (
         not status.fonte_confirmada
         and status.simples_nacional is not None
         and status.mei is not None
     ):
         # Respostas legadas de 404 continham dois falsos sem confirmação.
-        return simples, mei
+        return simples, mei, None
+    complementou = (simples is None and status.simples_nacional is not None) or (
+        mei is None and status.mei is not None
+    )
     return (
         simples if simples is not None else status.simples_nacional,
         mei if mei is not None else status.mei,
+        "BrasilAPI" if complementou else None,
     )
 
 
@@ -47,7 +51,7 @@ class EmpresaClient:
         logger.info("empresa_info_started", cnpj_prefixo=cnpj[:8])
 
         cnpj_data = await self.cnpj_client.consultar(cnpj)
-        simples_nacional, mei = await indicadores_regime(cnpj_data, self.simples_client)
+        simples_nacional, mei, _ = await indicadores_regime(cnpj_data, self.simples_client)
 
         return EmpresaInfo(
             cnpj=cnpj_data.cnpj,
