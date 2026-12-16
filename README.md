@@ -240,6 +240,8 @@ Retornam URLs e instruções - exigem ação manual nos portais governamentais.
 | Certidões | `consultar_certidao_federal` | URL do e-CAC para emissão de CND federal |
 | Certidões | `consultar_certidao_fgts` | URL do portal Caixa para consulta do CRF |
 
+**NFS-e Nacional e DANFSe.** A [NT 008 v1.03](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf/@@display-file/file), aprovada pelo [Ato Técnico Conjunto nº 15 (DOU de 11/12/2026)](https://abmes.org.br/arquivos/legislacoes/legislacoes-2026-12-11-2a7a410c.pdf#page=1), inclui campos do Simples Nacional no DANFSe Padrão e define o DANFSe Especial para os novos fatos geradores. A nota informa que a API de geração do DANFSe está suspensa desde 03/08/2026. A ferramenta `consultar_nfse` orienta a consulta da NFS-e no portal correspondente. A aprovação do modelo impresso e a implantação do Emissor Web são marcos distintos. Confira o [cronograma da NT 009](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009) antes de depender do Emissor Web para os subitens 99.02 a 99.05.
+
 ---
 
 ### 🔐 Ferramentas com Certificado A1 (opt-in)
