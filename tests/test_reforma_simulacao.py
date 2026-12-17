@@ -138,15 +138,19 @@ def test_2026_carga_antiga_inclui_pis_cofins_e_icms(faturamento_medio: float) ->
 # ---------------------------------------------------------------------------
 
 
-def test_2027_carga_nova_igual_cbs_referencia(faturamento_medio: float) -> None:
+@pytest.mark.parametrize("ano", [2027, 2028])
+def test_bienio_detalha_ibs_e_cbs(ano: int, faturamento_medio: float) -> None:
     resultado = simular_transicao_reforma_tributaria(
         faturamento_anual=faturamento_medio,
         setor="indústria",
         regime_atual="Lucro Real",
         aliquota_icms_atual=12.0,
     )
-    ano_2027 = next(r for r in resultado.resultados_por_ano if r.ano == 2027)
-    assert abs(ano_2027.carga_regime_novo_pct - CBS_REFERENCIA_PCT) < 0.01
+    ano_simulado = next(r for r in resultado.resultados_por_ano if r.ano == ano)
+    assert ano_simulado.carga_regime_novo_pct == pytest.approx(8.7 + 0.10)
+    assert "IBS estadual de 0,05%" in ano_simulado.nota_ano
+    assert "IBS municipal de 0,05%" in ano_simulado.nota_ano
+    assert "CBS estimada em 8,7%" in ano_simulado.nota_ano
 
 
 def test_2027_carga_antiga_apenas_icms(faturamento_medio: float) -> None:
