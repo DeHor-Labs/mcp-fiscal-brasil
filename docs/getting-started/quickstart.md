@@ -122,7 +122,10 @@ async def main():
         folha_pagamento_anual=180_000,
     )
     print(f"Melhor regime: {plano.melhor_opcao}")
-    print(f"Economia anual: R$ {plano.economia_anual_vs_pior:,.2f}")
+    if plano.economia_anual_vs_pior is not None:
+        print(f"Economia anual: R$ {plano.economia_anual_vs_pior:,.2f}")
+    else:
+        print(plano.observacoes)
 
 
 asyncio.run(main())

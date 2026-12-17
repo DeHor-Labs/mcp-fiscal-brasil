@@ -14,6 +14,7 @@ from mcp_fiscal_brasil._core import FiscalError, HTTPClient, Settings, get_logge
 from ..shared import cpfcnpj as cpfcnpj_provider
 from ..shared.schemas import Endereco
 from ..shared.validators import normalizar_cnpj
+from ..simples.client import status_brasilapi
 from .schemas import AtividadeCNAE, CNPJResponse, QSASocio
 
 logger = get_logger(__name__)
@@ -137,14 +138,17 @@ class CNPJClient:
 
         atividades_secundarias = []
         for cnae in data.get("cnaes_secundarios") or []:
-            if cnae.get("código") and cnae.get("descrição"):
+            codigo = cnae.get("codigo") or cnae.get("código")
+            descricao = cnae.get("descricao") or cnae.get("descrição")
+            if codigo and descricao:
                 atividades_secundarias.append(
-                    AtividadeCNAE(código=str(cnae["código"]), descrição=cnae["descrição"])
+                    AtividadeCNAE(código=str(codigo), descrição=descricao)
                 )
 
+        status = status_brasilapi(data, cnpj)
         endereco = Endereco(
             logradouro=data.get("logradouro"),
-            número=data.get("número"),
+            número=data.get("numero", data.get("número")),
             complemento=data.get("complemento"),
             bairro=data.get("bairro"),
             municipio=data.get("municipio"),
@@ -186,6 +190,8 @@ class CNPJClient:
             email=data.get("email"),
             qsa=qsa,
             origem="BrasilAPI",
+            simples_nacional=status.simples_nacional,
+            mei=status.mei,
         )
 
     def _parse_receita_ws(self, data: dict[str, Any], cnpj: str) -> CNPJResponse:
