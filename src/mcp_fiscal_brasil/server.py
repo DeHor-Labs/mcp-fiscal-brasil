@@ -966,7 +966,7 @@ async def tool_simular_transicao_reforma_tributaria(
 
     Projeta, ano a ano de 2026 a 2033, a carga tributaria estimada do regime antigo
     (PIS/COFINS + ICMS ou ISS) e do regime novo (CBS + IBS), conforme o cronograma de
-    transicao da LC 214/2025: teste em 2026, CBS plena em 2027-2028, reducao gradual
+    transicao da LC 214/2025: teste em 2026, IBS de 0,10% e redução de 0,10 p.p. na CBS em 2027-2028, redução gradual
     de ICMS/ISS de 2029 a 2032 e extincao total em 2033.
 
     Args:

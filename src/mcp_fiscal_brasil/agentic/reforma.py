@@ -15,7 +15,7 @@ AVISOS LEGAIS:
   aliquotas diferenciadas nao modeladas aqui.
 
 Fontes consultadas para o cronograma:
-- LC 214/2025 (arts. 6, 7, 337, 343, 346)
+- LC 214/2025 (arts. 6, 7, 337, 343, 344, 346, 347)
   https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm
 - SimTax - Transicao ICMS/IBS 2029-2032
   https://simtax.com.br/transicao-do-icms-para-o-ibs-como-funcionara-a-troca-de-carga-entre-2029-e-2032/
@@ -35,7 +35,7 @@ from pydantic import BaseModel, Field
 # 2026: CBS 0,9% + IBS 0,1% - fase de teste (compensavel com PIS/COFINS,
 #        impacto liquido ~zero para o contribuinte)
 # 2027: CBS plena substitui PIS/COFINS; IPI reduzido (exceto ZFM);
-#        IBS: sem efeito sobre ICMS/ISS em 2027-2028 (reducao comeca em 2029)
+#        IBS de 0,10% e redução de 0,10 p.p. na CBS (arts. 344 e 347)
 # 2028: igual 2027 (sem mudanca adicional no ICMS/ISS)
 # 2029: IBS sobe para 10% da aliquota plena; ICMS/ISS reduzem para 90%
 # 2030: IBS 20%; ICMS/ISS 80%
@@ -51,6 +51,10 @@ IBS_REFERENCIA_PCT = 17.7  # substitui ICMS+ISS em 2033 (estimativa)
 # Aliases privados mantidos para compatibilidade interna
 _CBS_REFERENCIA_PCT = CBS_REFERENCIA_PCT
 _IBS_REFERENCIA_PCT = IBS_REFERENCIA_PCT
+
+_IBS_ESTADUAL_2027_2028_PCT = 0.05
+_IBS_MUNICIPAL_2027_2028_PCT = 0.05
+_CBS_2027_2028_PCT = round(_CBS_REFERENCIA_PCT - 0.10, 2)
 
 # PIS/COFINS padrao: regime nao-cumulativo LP/LR ~9,25%; Simples embutido no DAS
 _PIS_COFINS_PADRAO_NAO_CUMULATIVO = 9.25
@@ -192,24 +196,22 @@ def _aliquota_icms_iss(
 
 def _nota_para_ano(ano: int, regime_atual: str) -> str:
     """Retorna um comentario qualitativo sobre o que ocorre em cada ano."""
+    nota_bienio = (
+        "Cenário padrão: IBS estadual de 0,05% e IBS municipal de 0,05% (total de 0,10%). "
+        f"CBS estimada em {str(_CBS_2027_2028_PCT).replace('.', ',')}% após redução de 0,10 "
+        "ponto percentual sobre a referência estimada. ICMS e ISS seguem integrais. "
+        "Fonte: LC 214/2025, arts. 344 e 347."
+    )
+    if regime_atual == "Simples Nacional":
+        nota_bienio += " Cenário ilustrativo para o Simples Nacional, sem cálculo do DAS."
+
     notas: dict[int, str] = {
         2026: (
             "Ano de testes: CBS 0,9% + IBS 0,1% com compensacao no PIS/COFINS. "
             "Impacto liquido adicional proximo de zero para a maioria dos contribuintes."
         ),
-        2027: (
-            "CBS plena substitui PIS e COFINS. IPI zerado (exceto ZFM). "
-            "ICMS e ISS seguem integrais. "
-            + (
-                "Simples Nacional entra no novo sistema com regras proprias (em regulamentacao)."
-                if regime_atual == "Simples Nacional"
-                else "IBS ainda nao altera ICMS/ISS neste ano."
-            )
-        ),
-        2028: (
-            "Ano de consolidacao da CBS. ICMS e ISS permanecem integrais. "
-            "IBS ainda nao afeta tributos estaduais/municipais."
-        ),
+        2027: nota_bienio,
+        2028: nota_bienio,
         2029: (
             "Inicio da reducao do ICMS/ISS: tributos estaduais/municipais recuam "
             "para 90% e IBS assume 10% da carga de referencia."
@@ -242,9 +244,11 @@ def _calcular_ano(
         carga_antiga_pct = pis_cofins_pct + icms_iss_pct
         carga_nova_pct = 0.0  # compensado
     elif ano in (2027, 2028):
-        # CBS plena substitui PIS/COFINS; ICMS/ISS integrais; IBS ainda nao reduz ICMS/ISS
+        # Regra padrão dos arts. 344 e 347, com ICMS e ISS integrais.
         carga_antiga_pct = icms_iss_pct  # PIS/COFINS substituido pela CBS
-        carga_nova_pct = _CBS_REFERENCIA_PCT  # CBS plena
+        carga_nova_pct = (
+            _CBS_2027_2028_PCT + _IBS_ESTADUAL_2027_2028_PCT + _IBS_MUNICIPAL_2027_2028_PCT
+        )
     else:
         # 2029-2032: ICMS/ISS decresce, IBS cresce proporcionalmente
         # 2033: ICMS/ISS = 0, IBS = 100% da referencia
@@ -286,9 +290,9 @@ def simular_transicao_reforma_tributaria(
     (CBS + IBS), aplicando as aliquotas de referencia na fracao de transicao prevista
     pela LC 214/2025.
 
-    Cronograma (LC 214/2025, arts. 337, 343, 346):
+    Cronograma (LC 214/2025, arts. 337, 343, 344, 346, 347):
     - 2026: fase de teste - CBS 0,9% + IBS 0,1%, compensavel, impacto liquido ~zero.
-    - 2027-2028: CBS plena (ref. ~8,8%) substitui PIS/COFINS; ICMS/ISS integrais.
+    - 2027-2028: IBS de 0,10% e CBS reduzida em 0,10 p.p.; ICMS/ISS integrais.
     - 2029: IBS assume 10% da carga de referencia; ICMS/ISS recuam para 90%.
     - 2030: IBS 20%; ICMS/ISS 80%.
     - 2031: IBS 30%; ICMS/ISS 70%.
