@@ -124,7 +124,7 @@ async def analyze_cnpj_compliance(cnpj: str) -> ComplianceReport:
     fontes_ok.append(getattr(cnpj_data, "origem", "Receita"))
 
     # Regime tributário
-    simples, _, fonte_complementar = await indicadores_regime(cnpj_data, SimplesClient())
+    simples, mei, fonte_complementar = await indicadores_regime(cnpj_data, SimplesClient())
     if fonte_complementar:
         fontes_ok.append(fonte_complementar)
     if simples is False:
@@ -191,5 +191,7 @@ async def analyze_cnpj_compliance(cnpj: str) -> ComplianceReport:
         score=score,
         achados=achados,
         resumo_executivo=resumo,
+        simples_nacional=simples,
+        mei=mei,
         fontes_consultadas=fontes_ok,
     )

@@ -226,6 +226,9 @@ def regimes(
     margem_lucro_real: float = typer.Option(
         15, "--margem-lucro-real", help="Margem tributável em %"
     ),
+    aceitar_indeterminado: bool = typer.Option(
+        False, "--aceitar-indeterminado", help="Aceita JSON com economia anual ausente"
+    ),
     anexo_servicos: str = typer.Option("fator_r", "--anexo-servicos", help="fator_r, III ou IV"),
     estimar_custo_fator_r: bool = typer.Option(
         False, "--estimar-custo-fator-r", help="Simular novo pró-labore para atingir 28%"
@@ -250,6 +253,9 @@ def regimes(
             estimar_custo_fator_r=estimar_custo_fator_r,
         )
     )
+    if as_json and not aceitar_indeterminado and resultado.economia_anual_vs_pior is None:
+        typer.echo(resultado.observacoes, err=True)
+        _fail(ValueError("Comparação indeterminada. Use --aceitar-indeterminado."), None, code=1)
     _print(resultado, as_json)
 
 

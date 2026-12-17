@@ -519,3 +519,32 @@ async def test_compliance_reutiliza_indicadores_da_fonte_cadastral(mei):
         report = await analyze_cnpj_compliance(cadastro.cnpj)
     consulta.assert_not_awaited()
     assert report.fontes_consultadas == ["cpfcnpj.com.br"]
+    assert report.simples_nacional is True
+    assert report.mei is mei
+
+
+@pytest.mark.parametrize("consultada", [True, False])
+async def test_compliance_diferencia_resposta_vazia_de_falha(consultada: bool) -> None:
+    cadastro = _cnpj_ativo().model_copy(
+        update={"origem": "cpfcnpj.com.br", "simples_nacional": None, "mei": None}
+    )
+    status = SimplesStatus(
+        cnpj=cadastro.cnpj,
+        simples_nacional=None,
+        mei=None,
+        fonte_confirmada=False,
+        consulta_bem_sucedida=consultada,
+    )
+    with (
+        patch("mcp_fiscal_brasil.cnpj.client.CNPJClient.consultar", return_value=cadastro),
+        patch(
+            "mcp_fiscal_brasil.simples.client.SimplesClient.get_simples_status", return_value=status
+        ),
+    ):
+        report = await analyze_cnpj_compliance(cadastro.cnpj)
+
+    assert report.fontes_consultadas == (
+        ["cpfcnpj.com.br", "BrasilAPI"] if consultada else ["cpfcnpj.com.br"]
+    )
+    assert report.simples_nacional is None
+    assert report.mei is None

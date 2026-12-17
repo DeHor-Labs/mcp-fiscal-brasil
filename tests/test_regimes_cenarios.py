@@ -1,6 +1,7 @@
 """Casos de regressão dos relatos #146 e #200."""
 
 import json
+from typing import Literal
 
 import pytest
 from fastapi.testclient import TestClient
@@ -50,6 +51,7 @@ def test_exportacao_integral_e_margem():
     assert op["simples_nacional"] == 48928.73  # 77850 x (1 - 19% - 18,15%)
     assert op["lucro_presumido"] == 34560
     assert op["lucro_real"] == 67800
+    assert r.simples is not None
     assert r.simples.reducao_exportacao == 28921.27
 
 
@@ -128,9 +130,10 @@ async def test_regimes_mcp():
 
 
 @pytest.mark.parametrize(("anexo", "federal"), [("III", 2346), ("IV", 3667)])
-def test_exportacao_com_iss_limitado(anexo, federal):
+def test_exportacao_com_iss_limitado(anexo: Literal["III", "IV"], federal: int) -> None:
     r = compare_tax_regimes(3_600_000, "serviços", exportacao_servicos=True, anexo_servicos=anexo)
     das = 630_360 if anexo == "III" else 608_220
+    assert r.simples is not None
     assert r.simples.das_anual == round((das - 180_000) * (1 - federal / 10000), 2)
 
 
@@ -147,15 +150,27 @@ def test_margem_zero_na_exportacao():
 
 
 @pytest.mark.parametrize("exportacao,desconto,liquido", [(False, 0, 0.17), (True, 0.09, 0.08)])
-def test_reducao_concilia_em_centavos(exportacao, desconto, liquido):
+def test_reducao_concilia_em_centavos(exportacao: bool, desconto: float, liquido: float) -> None:
     r = compare_tax_regimes(2.75, "serviços", anexo_servicos="III", exportacao_servicos=exportacao)
+    assert r.simples is not None
     assert r.simples.reducao_exportacao == desconto
     assert r.simples.das_anual == liquido
 
 
 @pytest.mark.parametrize("anexo", ["III", "IV"])
-def test_exportacao_sexta_faixa_sem_iss_externo(anexo):
+def test_exportacao_sexta_faixa_sem_iss_externo(anexo: Literal["III", "IV"]) -> None:
     r = compare_tax_regimes(4_500_000, "serviços", anexo_servicos=anexo, exportacao_servicos=True)
     assert "sublimite" not in r.observacoes
     assert (r.melhor_opcao == "indeterminado") == (anexo == "IV")
     assert (r.economia_anual_vs_pior is None) == (anexo == "IV")
+
+
+def test_cli_json_indeterminado_exige_aceite() -> None:
+    args = ["regimes", "--faturamento", "60000", "--setor", "comércio", "--json"]
+    runner = CliRunner()
+    legado = runner.invoke(cli, args)
+    assert legado.exit_code == 1
+    assert json.loads(legado.stdout)["ok"] is False
+    atual = runner.invoke(cli, [*args, "--aceitar-indeterminado"])
+    assert atual.exit_code == 0
+    assert json.loads(atual.stdout)["melhor_opcao"] == "indeterminado"

@@ -354,6 +354,7 @@ async def test_summarize_sped_regime_cumulativo_lido_de_0110(tmp_path: Path) -> 
     resumo = await summarize_sped(str(arquivo))
 
     # Regime deve ser capturado em metricas_chave ou no resumo
+    assert resumo.versao_metricas == 2
     assert resumo.metricas_chave["regime_pis_cofins"] == 2.0
     assert "Regime PIS/COFINS: cumulativo." in resumo.resumo
 

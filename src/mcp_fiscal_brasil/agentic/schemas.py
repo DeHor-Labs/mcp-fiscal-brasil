@@ -55,6 +55,10 @@ class ComplianceReport(BaseModel):
     resumo_executivo: str = Field(
         description="Paragrafo unico em pt-BR resumindo a situacao para um humano."
     )
+    simples_nacional: bool | None = Field(
+        default=None, description="Opção pelo Simples, se confirmada."
+    )
+    mei: bool | None = Field(default=None, description="Opção pelo MEI, se confirmada.")
     fontes_consultadas: list[str] = Field(
         default_factory=list,
         description="Fontes que responderam com sucesso (ex: BrasilAPI, ReceitaWS).",
@@ -224,6 +228,9 @@ class SPEDSummary(BaseModel):
     razao_social: str | None = None
     inconsistencias: list[str] = Field(
         default_factory=list, description="Inconsistencias estruturais encontradas."
+    )
+    versao_metricas: Literal[1, 2] = Field(
+        default=1, description="Versão 2 interpreta COD_INC_TRIB e VL_CONT_PER pelo leiaute."
     )
     metricas_chave: dict[str, float] = Field(
         default_factory=dict,

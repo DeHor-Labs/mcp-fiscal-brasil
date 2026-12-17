@@ -248,6 +248,7 @@ async def summarize_sped(file_path: str | Path) -> SPEDSummary:
         cnpj=cnpj,
         razao_social=razao,
         inconsistencias=inconsistencias,
+        versao_metricas=2,
         metricas_chave=metricas,
         resumo=resumo,
     )

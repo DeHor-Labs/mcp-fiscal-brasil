@@ -75,3 +75,5 @@ Como o wrapper spawna o CLI Python via subprocess:
 - **Beneficio**: zero drift entre ecossistemas Python e Node
 
 Para apps Node de alto throughput, considere usar a [REST API](rest-api.md) em vez do wrapper.
+
+Use o wrapper e a CLI da mesma versão. O wrapper atualizado solicita suporte ao resultado indeterminado com `--aceitar-indeterminado`. A CLI atualizada devolve erro a consumidores JSON antigos quando a economia estiver ausente.

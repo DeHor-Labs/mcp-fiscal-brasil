@@ -11,7 +11,7 @@ logger = get_logger(__name__)
 async def indicadores_regime(
     empresa: CNPJResponse, cliente: SimplesClient
 ) -> tuple[bool | None, bool | None, str | None]:
-    """Retorna Simples, MEI e a fonte complementar que forneceu algum indicador."""
+    """Retorna Simples, MEI e a fonte complementar que respondeu com sucesso."""
     simples, mei = empresa.simples_nacional, empresa.mei
     if empresa.origem == "BrasilAPI" or (simples is not None and mei is not None):
         return simples, mei, None
@@ -22,20 +22,17 @@ async def indicadores_regime(
             "empresa_simples_fetch_failed", cnpj_prefixo=empresa.cnpj[:8], error=type(exc).__name__
         )
         return simples, mei, None
-    if (
+    if not status.consulta_bem_sucedida or (
         not status.fonte_confirmada
         and status.simples_nacional is not None
         and status.mei is not None
     ):
         # Respostas legadas de 404 continham dois falsos sem confirmação.
         return simples, mei, None
-    complementou = (simples is None and status.simples_nacional is not None) or (
-        mei is None and status.mei is not None
-    )
     return (
         simples if simples is not None else status.simples_nacional,
         mei if mei is not None else status.mei,
-        "BrasilAPI" if complementou else None,
+        "BrasilAPI",
     )
 
 

@@ -58,3 +58,5 @@ mcp-fiscal regimes \
 ```bash
 mcp-fiscal supplier 12345678000190 --estrito --json
 ```
+
+Em `regimes --json`, passe `--aceitar-indeterminado` para receber cenários sem economia anual calculada. Sem essa opção, cenários indeterminados encerram com código 1 e retornam erro em JSON.

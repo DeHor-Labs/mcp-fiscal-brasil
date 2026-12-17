@@ -145,6 +145,7 @@ export async function compareRegimes(params: {
     String(params.faturamento),
     "--setor",
     normalizeSetorForCli(params.setor),
+    "--aceitar-indeterminado",
   ];
   if (params.folha !== undefined) {
     args.push("--folha", String(params.folha));

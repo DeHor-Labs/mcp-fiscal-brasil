@@ -87,6 +87,8 @@ class SimplesClient:
             except FiscalHTTPError as exc:
                 if exc.status_code == 404:
                     # A ausência de cadastro não confirma uma opção negativa.
-                    return status_brasilapi({}, cnpj_clean)
+                    return status_brasilapi({}, cnpj_clean).model_copy(
+                        update={"consulta_bem_sucedida": False}
+                    )
                 raise
         return status_brasilapi(data, cnpj_clean)

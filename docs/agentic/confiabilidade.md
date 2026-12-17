@@ -33,3 +33,5 @@ Os resultados de capacidade são 168, 140 e 112 horas, respectivamente. A ferram
 ## Acompanhamento
 
 O fluxo de conferência verifica semanalmente o texto consolidado das LC 123 e 214 na Câmara quando instalado na branch padrão. Para executar localmente use `python scripts/conferir_legislacao.py` com curl instalado. A execução falha se o texto normalizado mudou ou se a fonte estiver indisponível. Antes de alterar o hash, confira a publicação e a vigência, revise as fórmulas e os testes afetados e registre a data da revisão em PR. O fluxo não muda cálculos automaticamente. Uma diferença pode refletir apenas edição da página. Demais atos e notas técnicas exigem conferência separada.
+
+O sumário SPED agora inclui `versao_metricas: 2`. Nessa versão, `regime_pis_cofins` segue o código oficial do registro 0110 e os totais de PIS e Cofins usam `VL_CONT_PER`. Ao comparar séries históricas, separe sumários antigos sem versão das métricas da versão 2.
