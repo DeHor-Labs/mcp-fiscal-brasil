@@ -129,7 +129,10 @@ CFOP_DESCRICAO: dict[str, str] = {
     "5101": "Venda de producao do estabelecimento dentro do estado",
     "5102": "Venda de mercadoria adquirida ou recebida de terceiros dentro do estado",
     "5103": "Venda de producao do estabelecimento em operacao com produto diferente",
-    "5110": "Venda de producao do estabelecimento, destinada a exportacao",
+    "5110": (
+        "Venda de mercadoria adquirida ou recebida de terceiros, destinada à Zona Franca "
+        "de Manaus ou Áreas de Livre Comércio"
+    ),
     "5202": "Devolucao de compra para comercializacao dentro do estado",
     "5401": "Venda de producao do estabelecimento em operacao com ST",
     "5403": "Venda de mercadoria adquirida com ST dentro do estado",
@@ -140,7 +143,9 @@ CFOP_DESCRICAO: dict[str, str] = {
     "5911": "Remessa de amostra gratis",
     "6101": "Venda de producao do estabelecimento para outro estado",
     "6102": "Venda de mercadoria adquirida ou recebida de terceiros para outro estado",
-    "6108": "Venda de producao do estabelecimento destinada ao exterior",
+    "6108": (
+        "Venda de mercadoria adquirida ou recebida de terceiros, destinada a não contribuinte"
+    ),
     "6401": "Venda de producao com ST para outro estado",
     "7101": "Exportacao de producao própria",
     "7102": "Exportacao de mercadoria adquirida de terceiros",
