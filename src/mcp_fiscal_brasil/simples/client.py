@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Any
 
 from mcp_fiscal_brasil._core import (
     FiscalNotFoundError,
@@ -14,6 +15,53 @@ from .schemas import SimplesStatus
 logger = get_logger(__name__)
 
 
+def _parse_date(valor: Any) -> date | None:
+    if not isinstance(valor, str):
+        return None
+    try:
+        return date.fromisoformat(valor[:10])
+    except ValueError:
+        return None
+
+
+def status_brasilapi(data: dict[str, Any], cnpj: str) -> SimplesStatus:
+    """Lê /cnpj/v1 e aliases legados sem inferir duas opções de um único optante."""
+    simples = data.get("simples")
+    simei = data.get("simei")
+    if not isinstance(simples, dict):
+        simples = {}
+    if not isinstance(simei, dict):
+        simei = {}
+
+    optante = data.get("opcao_pelo_simples", simples.get("optante", data.get("simples_nacional")))
+    mei = data.get("opcao_pelo_mei", simei.get("optante", data.get("mei")))
+    return SimplesStatus(
+        cnpj=cnpj,
+        simples_nacional=optante if isinstance(optante, bool) else None,
+        mei=mei if isinstance(mei, bool) else None,
+        fonte_confirmada=isinstance(optante, bool) and isinstance(mei, bool),
+        data_opcao=_parse_date(
+            data.get(
+                "data_opcao_pelo_simples", simples.get("data_opcao", data.get("data_opcao_simples"))
+            )
+        ),
+        data_exclusao=_parse_date(
+            data.get(
+                "data_exclusao_do_simples",
+                simples.get("data_exclusao", data.get("data_exclusao_simples")),
+            )
+        ),
+        data_opcao_mei=_parse_date(
+            data.get("data_opcao_pelo_mei", simei.get("data_opcao", data.get("data_opcao_simei")))
+        ),
+        data_exclusao_mei=_parse_date(
+            data.get(
+                "data_exclusao_do_mei", simei.get("data_exclusao", data.get("data_exclusao_simei"))
+            )
+        ),
+    )
+
+
 class SimplesClient:
     """Cliente para consulta do Simples Nacional via BrasilAPI."""
 
@@ -26,61 +74,21 @@ class SimplesClient:
             rate_limit_per_second=settings.mcp_fiscal_rate_limit,
         )
 
-    def _parse_date(self, date_str: str | None) -> date | None:
-        if not date_str:
-            return None
-        try:
-            return date.fromisoformat(date_str[:10])
-        except ValueError:
-            return None
-
     async def get_simples_status(self, cnpj: str) -> SimplesStatus:
         """Consulta o status do Simples Nacional e MEI para um CNPJ."""
         cnpj_clean = normalizar_cnpj(cnpj)
         if not validate_cnpj_qualquer(cnpj_clean):
-            # A BrasilAPI responde 404 tanto pra CNPJ inexistente quanto pra CNPJ
-            # valido sem opcao pelo Simples/MEI, entao so da pra distinguir
-            # "invalido de fato" validando o digito verificador localmente,
-            # antes de bater na API.
             raise FiscalNotFoundError("CNPJ inválido", "CNPJ", cnpj_clean)
 
-        logger.info("simples_status_started", cnpj=cnpj_clean)
+        logger.info("simples_status_started", cnpj_prefixo=cnpj_clean[:8])
         async with self._http_client() as client:
             try:
-                data = await client.get(f"/simples/v1/{cnpj_clean}")
+                data = await client.get(f"/cnpj/v1/{cnpj_clean}")
             except FiscalHTTPError as exc:
                 if exc.status_code == 404:
-                    # Nao optante pelo Simples/MEI (ou sem dados pro CNPJ):
-                    # nao e erro, e um resultado negativo legitimo.
-                    logger.warning("simples_status_nao_confirmado", cnpj=cnpj_clean)
-                    return SimplesStatus(
-                        cnpj=cnpj_clean,
-                        simples_nacional=False,
-                        mei=False,
-                        fonte_confirmada=False,
+                    # A ausência de cadastro não confirma uma opção negativa.
+                    return status_brasilapi({}, cnpj_clean).model_copy(
+                        update={"consulta_bem_sucedida": False}
                     )
                 raise
-
-        # A BrasilAPI retorna {"simples": {...}, "simei": {...}}
-        # ou dados na raiz dependendo da versão, tratamos ambas.
-        simples = data.get("simples") if isinstance(data.get("simples"), dict) else data
-        simei = data.get("simei") if isinstance(data.get("simei"), dict) else data
-
-        if not isinstance(simples, dict):
-            simples = {}
-        if not isinstance(simei, dict):
-            simei = {}
-
-        return SimplesStatus(
-            cnpj=cnpj_clean,
-            simples_nacional=simples.get("optante", data.get("simples_nacional", False)),
-            data_opcao=self._parse_date(simples.get("data_opcao", data.get("data_opcao_simples"))),
-            data_exclusao=self._parse_date(
-                simples.get("data_exclusao", data.get("data_exclusao_simples"))
-            ),
-            mei=simei.get("optante", data.get("mei", False)),
-            data_opcao_mei=self._parse_date(simei.get("data_opcao", data.get("data_opcao_simei"))),
-            data_exclusao_mei=self._parse_date(
-                simei.get("data_exclusao", data.get("data_exclusao_simei"))
-            ),
-        )
+        return status_brasilapi(data, cnpj_clean)

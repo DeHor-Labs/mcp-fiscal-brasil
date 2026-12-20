@@ -1,5 +1,7 @@
 """Ferramentas MCP para analise de arquivos SPED."""
 
+import math
+import re
 from datetime import date
 
 from .._core import get_logger
@@ -7,23 +9,13 @@ from .schemas import InfoAberturaSPED, ResumoPeriodoSPED, SPEDAnaliseResponse
 
 logger = get_logger(__name__)
 
-# Identificação do tipo de SPED pelo registro 0000 campo tipo_escrituracao
-TIPOS_SPED: dict[str, str] = {
-    "0": "EFD-ICMS-IPI",
-    "1": "EFD-Contribuicoes",
-    "2": "ECD",
-    "3": "ECF",
-}
-
 # Posições dos campos com valores monetários por registro (layout pipe-delimitado).
 # Os índices referem-se à lista campos[1:] retornada por listar_registros_sped
 # (ou seja, após remover o campo REG que ocupa a posição 0 da linha completa).
 #
 # Fontes:
-#   EFD-Contribuicoes: Guia Prático EFD Contribuições, Ato COTEPE/ICMS 65/2013
-#     M210 campo 7 (índice 6) = VL_CONT_PER (contribuicao PIS apurada no período)
-#     M610 campo 7 (índice 6) = VL_CONT_PER (contribuicao COFINS apurada no período)
-#     0110 campo 1 (índice 0) = COD_INC_TRIB (1=cumulativo, 2=nao-cumulativo)
+#   Guia Prático EFD Contribuições 1.35, registros 0000, 0110, M210 e M610.
+#   VL_CONT_PER ocupa o campo 13 até 2018 e o campo 16 desde 2019.
 #   EFD ICMS/IPI: Guia Prático EFD ICMS/IPI, Ato COTEPE/ICMS 44/2018 (versao 018)
 #     E110 layout completo (campos 01 a 15):
 #       campo 02 (índice  0) = VL_TOT_DEBITOS       - total de débitos BRUTOS de saídas/prestações
@@ -45,8 +37,8 @@ TIPOS_SPED: dict[str, str] = {
 # O typechecker verifica esses imports normalmente pois os nomes são públicos.
 
 CAMPO_VALOR: dict[str, int] = {
-    "M210": 6,  # VL_CONT_PER - PIS (campo 7 do registro, índice 6 em campos[1:])
-    "M610": 6,  # VL_CONT_PER - COFINS (campo 7 do registro, índice 6 em campos[1:])
+    "M210": 14,
+    "M610": 14,
 }
 
 # Para o registro E110 são extraídos dois campos com semânticas distintas.
@@ -55,10 +47,11 @@ CAMPO_E110_TOT_DEBITOS: int = 0  # campo 02 - VL_TOT_DEBITOS: débitos BRUTOS (i
 CAMPO_E110_RECOLHER: int = 11  # campo 13 - VL_ICMS_RECOLHER: valor LÍQUIDO a recolher
 
 # Campo do regime PIS/COFINS no registro 0110
-CAMPO_0110_REGIME: int = 0  # COD_INC_TRIB: "1"=cumulativo, "2"=nao-cumulativo
+CAMPO_0110_REGIME: int = 0  # COD_INC_TRIB
 REGIME_0110: dict[str, str] = {
-    "1": "cumulativo",
-    "2": "nao-cumulativo",
+    "1": "não cumulativo",
+    "2": "cumulativo",
+    "3": "não cumulativo e cumulativo",
 }
 
 # Aliases com underscore mantidos para compatibilidade com código legado.
@@ -70,44 +63,22 @@ _CAMPO_0110_REGIME = CAMPO_0110_REGIME
 _REGIME_0110 = REGIME_0110
 
 
+def valor_monetario(valor: str | None) -> float | None:
+    """Distingue zero de valor ausente ou inválido nos campos de moeda da EFD."""
+    texto = (valor or "").strip()
+    if not re.fullmatch(r"-?(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)(?:,[0-9]{1,2})?", texto):
+        return None
+    numero = float(texto.replace(".", "").replace(",", "."))
+    return numero if math.isfinite(numero) else None
+
+
 def _to_float(valor: str | None) -> float:
-    """Converte valor monetário SPED (vírgula decimal) para float.
-
-    O layout oficial do SPED (EFD-Contribuições, EFD ICMS/IPI, ECD, ECF)
-    define a VÍRGULA como único separador decimal. O ponto, quando presente,
-    é separador de milhar (formato brasileiro), conforme Guia Prático EFD
-    Contribuições (Ato COTEPE/ICMS 65/2013) e EFD ICMS/IPI (Ato COTEPE/ICMS
-    44/2018). Valores no padrão en-US (ponto decimal sem vírgula) não são
-    esperados no SPED e, se ocorrerem, serão interpretados como inteiro
-    (ponto removido como milhar), o que é seguro para os casos reais.
-
-    Premissa: vírgula é SEMPRE o separador decimal neste contexto.
-    Estratégia: remover todos os pontos (milhar) e trocar a vírgula por ponto.
-
-    Exemplos de entradas suportadas:
-      "3.708.500,27" -> 3708500.27  (milhar + decimal)
-      "1.500,00"     -> 1500.0      (milhar + decimal)
-      "3708500,27"   -> 3708500.27  (sem milhar, apenas decimal)
-      "100,00"       -> 100.0
-      "-500,50"      -> -500.5      (negativo)
-      "0"            -> 0.0
-      ""             -> 0.0
-      None           -> 0.0
-
-    Args:
-        valor: String monetária SPED ou None/vazia.
-
-    Returns:
-        Valor como float. Retorna 0.0 para entradas vazias, None ou inválidas.
-    """
-    if not valor or not valor.strip():
-        return 0.0
+    """Adaptador legado. Para somar tributos, use valor_monetario e trate dados ausentes."""
     try:
-        # Remove pontos de milhar e converte vírgula decimal para ponto
-        normalizado = valor.strip().replace(".", "").replace(",", ".")
-        return float(normalizado)
+        numero = float((valor or "").strip().replace(".", "").replace(",", "."))
     except ValueError:
         return 0.0
+    return numero if math.isfinite(numero) else 0.0
 
 
 def _parse_linha_sped(linha: str) -> list[str]:
@@ -130,29 +101,51 @@ def _to_date(valor: str) -> date | None:
     return None
 
 
-def _parse_abertura(campos: list[str]) -> InfoAberturaSPED:
-    """Analisa o registro 0000 (abertura) do arquivo SPED."""
+def _parse_abertura(campos: list[str]) -> tuple[str, InfoAberturaSPED | None]:
+    """O campo 03 indica finalidade, não tipo. Cada EFD tem seu próprio 0000."""
 
-    # Leiaute EFD ICMS/IPI e EFD Contribuições:
-    # |REG|COD_VER|TIP_ESCRIT|IND_SIT|NUM_REC_SCP|NOME|CNPJ|CPF|UF|IE|COD_MUN|SUFRAMA|IND_PERFIL|IND_ATIV|
     def get(i: int) -> str | None:
-        return campos[i].strip() if i < len(campos) and campos[i].strip() else None
+        return campos[i].strip() or None
 
-    return InfoAberturaSPED(
-        codigo_versao_leiaute=get(1),
-        tipo_escrituracao=get(2),
-        indicador_situacao=get(3),
-        num_rec_scp=get(4),
-        nome_empresarial=get(5),
-        cnpj=get(6),
-        cpf=get(7),
-        uf=get(8),
-        ie=get(9),
-        cod_municipio=get(10),
-        suframa=get(11),
-        ind_perfil=get(12),
-        ind_ativ=get(13),
-    )
+    if len(campos) > 1 and campos[1] in {"LECD", "LECF"}:
+        return campos[1][1:], None
+
+    # Guia Prático EFD Contribuições 1.35 e Guia Prático EFD ICMS/IPI 3.2.2.
+    # Verificar também o par de datas evita tratar uma EFD truncada como outra.
+    if len(campos) == 14 and _to_date(campos[5]) and _to_date(campos[6]):
+        return "EFD-Contribuicoes", InfoAberturaSPED(
+            codigo_versao_leiaute=get(1),
+            tipo_escrituracao=get(2),
+            indicador_situacao=get(3),
+            num_rec_anterior=get(4),
+            periodo_inicial=_to_date(campos[5]),
+            periodo_final=_to_date(campos[6]),
+            nome_empresarial=get(7),
+            cnpj=get(8),
+            uf=get(9),
+            cod_municipio=get(10),
+            suframa=get(11),
+            ind_nat_pj=get(12),
+            ind_ativ=get(13),
+        )
+    if len(campos) == 15 and _to_date(campos[3]) and _to_date(campos[4]):
+        return "EFD-ICMS-IPI", InfoAberturaSPED(
+            codigo_versao_leiaute=get(1),
+            tipo_escrituracao=get(2),
+            periodo_inicial=_to_date(campos[3]),
+            periodo_final=_to_date(campos[4]),
+            nome_empresarial=get(5),
+            cnpj=get(6),
+            cpf=get(7),
+            uf=get(8),
+            ie=get(9),
+            cod_municipio=get(10),
+            im=get(11),
+            suframa=get(12),
+            ind_perfil=get(13),
+            ind_ativ=get(14),
+        )
+    return "Desconhecido", None
 
 
 async def analisar_sped(conteudo: str, nome_arquivo: str | None = None) -> SPEDAnaliseResponse:
@@ -174,8 +167,7 @@ async def analisar_sped(conteudo: str, nome_arquivo: str | None = None) -> SPEDA
     tipos_registros: dict[str, int] = {}
     erros: list[str] = []
     avisos: list[str] = []
-    periodo_inicial: date | None = None
-    periodo_final: date | None = None
+    tipo_sped = "Desconhecido"
 
     linhas = [linha for linha in conteudo.strip().splitlines() if linha.strip()]
     total = len(linhas)
@@ -190,26 +182,24 @@ async def analisar_sped(conteudo: str, nome_arquivo: str | None = None) -> SPEDA
         tipos_registros[registro] = tipos_registros.get(registro, 0) + 1
 
         # Registro de abertura
-        if registro == "0000" and abertura is None:
-            abertura = _parse_abertura(campos)
-            # Período fica no próximo campo após ind_ativ (índice 14 e 15)
-            if len(campos) > 15:
-                periodo_inicial = _to_date(campos[14])
-                periodo_final = _to_date(campos[15])
-
-    tipo_sped = "Desconhecido"
-    if abertura and abertura.tipo_escrituracao:
-        tipo_sped = TIPOS_SPED.get(abertura.tipo_escrituracao, f"Tipo {abertura.tipo_escrituracao}")
+        if registro == "0000" and tipos_registros[registro] == 1:
+            tipo_sped, abertura = _parse_abertura(campos)
+            if tipo_sped == "Desconhecido":
+                avisos.append("Registro 0000 com leiaute não reconhecido ou datas inválidas.")
 
     # Verifica presença de registros obrigatórios
     if "0000" not in tipos_registros:
         erros.append("Registro 0000 (abertura) não encontrado - arquivo possivelmente inválido")
+    if tipos_registros.get("0000", 0) > 1:
+        avisos.append(
+            "Mais de um registro 0000. A identificação corresponde à primeira abertura. Separe as escriturações."
+        )
     if "9999" not in tipos_registros:
         avisos.append("Registro 9999 (encerramento) não encontrado - arquivo pode estar incompleto")
 
     resumo = ResumoPeriodoSPED(
-        periodo_inicial=periodo_inicial,
-        periodo_final=periodo_final,
+        periodo_inicial=abertura.periodo_inicial if abertura else None,
+        periodo_final=abertura.periodo_final if abertura else None,
         total_registros=total,
         tipos_registros=tipos_registros,
         cnpj=abertura.cnpj if abertura else None,

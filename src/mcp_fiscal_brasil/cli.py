@@ -215,6 +215,24 @@ def regimes(
     setor: str = typer.Option(..., "--setor", help="comércio, serviços ou indústria"),
     folha: float | None = typer.Option(None, "--folha", help="Folha anual (impacta Fator R)"),
     as_json: bool = typer.Option(False, "--json", help="Saida em JSON puro"),
+    exportacao_servicos: bool = typer.Option(
+        False,
+        "--exportacao-servicos",
+        help="Receita integralmente qualificada para desoneração de ISS, PIS e Cofins",
+    ),
+    aliquota_iss: float | None = typer.Option(
+        None, "--aliquota-iss", help="ISS em % no Presumido e no Real"
+    ),
+    margem_lucro_real: float = typer.Option(
+        15, "--margem-lucro-real", help="Margem tributável em %"
+    ),
+    aceitar_indeterminado: bool = typer.Option(
+        False, "--aceitar-indeterminado", help="Aceita JSON com economia anual ausente"
+    ),
+    anexo_servicos: str = typer.Option("fator_r", "--anexo-servicos", help="fator_r, III ou IV"),
+    estimar_custo_fator_r: bool = typer.Option(
+        False, "--estimar-custo-fator-r", help="Simular novo pró-labore para atingir 28%"
+    ),
 ) -> None:
     """Compara regimes tributarios (MEI/Simples/Lucro Presumido/Lucro Real)."""
     if setor not in ("comércio", "serviços", "indústria"):
@@ -228,8 +246,16 @@ def regimes(
             faturamento_anual=faturamento,
             setor=setor,  # type: ignore[arg-type]
             folha_pagamento_anual=folha,
+            exportacao_servicos=exportacao_servicos,
+            aliquota_iss=aliquota_iss,
+            margem_lucro_real=margem_lucro_real,
+            anexo_servicos=anexo_servicos,  # type: ignore[arg-type]
+            estimar_custo_fator_r=estimar_custo_fator_r,
         )
     )
+    if as_json and not aceitar_indeterminado and resultado.economia_anual_vs_pior is None:
+        typer.echo(resultado.observacoes, err=True)
+        _fail(ValueError("Comparação indeterminada. Use --aceitar-indeterminado."), None, code=1)
     _print(resultado, as_json)
 
 

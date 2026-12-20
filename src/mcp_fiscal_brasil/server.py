@@ -6,6 +6,7 @@ Registra todas as ferramentas fiscais e expõe via protocolo MCP (Model Context 
 
 import asyncio
 import logging
+import os
 import unicodedata
 from typing import Any, Literal
 
@@ -32,6 +33,7 @@ from .cnae import _tools as cnae_tools
 from .cnpj.tools import consultar_cnpj, listar_cnpjs_por_nome
 from .cpf.tools import validar_cpf_tool
 from .empresa import _tools as empresa_tools
+from .escalas import registrar_escalas
 from .esocial.tools import listar_eventos_esocial, validar_evento_esocial
 from .ibge import _tools as ibge_tools
 from .importacao import _tools as importacao_tools
@@ -651,7 +653,7 @@ async def tool_consultar_nfse(
     name="consultar_simples_nacional",
     description=(
         "Consulta se uma empresa é optante do Simples Nacional ou MEI. "
-        "Retorna situação atual, datas de opção e exclusão do regime simplificado."
+        "Retorna situação atual, datas de opção e exclusão do regime simplificado. Indicadores nulos são desconhecidos."
     ),
 )
 async def tool_consultar_simples_nacional(cnpj: str) -> dict[str, Any]:
@@ -667,7 +669,7 @@ async def tool_consultar_simples_nacional(cnpj: str) -> dict[str, Any]:
         dict com a situacao no Simples Nacional e no MEI e respectivas datas.
     """
     resultado = await consultar_simples_nacional(cnpj)
-    return resultado.model_dump(mode="json", exclude_none=True)
+    return resultado.model_dump(mode="json")
 
 
 # ---------------------------------------------------------------------------
@@ -865,13 +867,21 @@ async def tool_analyze_cnpj_compliance(cnpj: str) -> dict[str, Any]:
         "Compara regimes tributarios brasileiros (MEI, Simples Nacional, Lucro Presumido, "
         "Lucro Real) para um cenário de faturamento e setor. Retorna estimativa de alíquota "
         "efetiva, imposto anual e melhor opção. Util para planejamento tributário rápido. "
-        "Setor: comércio, serviços ou indústria. Folha opcional impacta Fator R no Simples."
+        "Setor: comércio, serviços ou indústria. ISS e margem do Lucro Real em %. "
+        "Para serviços, escolha fator_r (III ou V), III fixo ou IV. Exportação pressupõe "
+        "receita integral qualificada para desoneração de ISS, PIS e Cofins. O cenário "
+        "opcional de Fator R estima retenções de um novo pró-labore para atingir 28%."
     ),
 )
 async def tool_compare_tax_regimes(
     faturamento_anual: float,
     setor: str,
     folha_pagamento_anual: float | None = None,
+    exportacao_servicos: bool = False,
+    aliquota_iss: float | None = None,
+    margem_lucro_real: float = 15,
+    anexo_servicos: Literal["fator_r", "III", "IV"] = "fator_r",
+    estimar_custo_fator_r: bool = False,
 ) -> dict[str, Any]:
     """Compara regimes tributarios para um cenário."""
     if setor not in ("comércio", "serviços", "indústria"):
@@ -880,6 +890,11 @@ async def tool_compare_tax_regimes(
         faturamento_anual=faturamento_anual,
         setor=setor,  # type: ignore[arg-type]
         folha_pagamento_anual=folha_pagamento_anual,
+        exportacao_servicos=exportacao_servicos,
+        aliquota_iss=aliquota_iss,
+        margem_lucro_real=margem_lucro_real,
+        anexo_servicos=anexo_servicos,
+        estimar_custo_fator_r=estimar_custo_fator_r,
     )
     return resultado.model_dump(mode="json", exclude_none=True)
 
@@ -951,7 +966,7 @@ def _normalizar_regime(
         "Setores: comercio, servicos ou industria. "
         "Regimes: Simples Nacional, Lucro Presumido ou Lucro Real. "
         "Informe aliquota_icms_atual ou aliquota_iss_atual para maior precisao. "
-        "Retorna projecao anual com premissas e disclaimers obrigatorios."
+        "Discrimina IBS e CBS. Em 2027 e 2028 há IBS de 0,10% e redução de 0,10 p.p. na CBS padrão. Retorna estimativas, fontes e ressalvas, sem apurar DAS."
     ),
 )
 async def tool_simular_transicao_reforma_tributaria(
@@ -966,7 +981,7 @@ async def tool_simular_transicao_reforma_tributaria(
 
     Projeta, ano a ano de 2026 a 2033, a carga tributaria estimada do regime antigo
     (PIS/COFINS + ICMS ou ISS) e do regime novo (CBS + IBS), conforme o cronograma de
-    transicao da LC 214/2025: teste em 2026, CBS plena em 2027-2028, reducao gradual
+    transicao da LC 214/2025: teste em 2026, IBS de 0,10% e CBS reduzida em 0,10 p.p. em 2027-2028, reducao gradual
     de ICMS/ISS de 2029 a 2032 e extincao total em 2033.
 
     Args:
@@ -1102,6 +1117,8 @@ ibge_tools.register(app)
 mei_tools.register(app)
 empresa_tools.register(app)
 importacao_tools.register(app)
+if os.environ.get("MCP_INCLUIR_ESCALAS") == "1":
+    registrar_escalas(app)
 
 
 def main() -> None:
@@ -1113,7 +1130,6 @@ def main() -> None:
     Para HTTP/SSE, a porta é configurada via variável PORT (padrão: 8000).
     """
     import argparse
-    import os
 
     parser = argparse.ArgumentParser(description="MCP Fiscal Brasil")
     parser.add_argument(
