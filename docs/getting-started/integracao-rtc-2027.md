@@ -50,7 +50,7 @@ A **NT SE/CGNFS-e 011 v1.00**, datada de 11/12 e divulgada em 18/12/2026, aprese
 | Prioridade | Entrega | Critério de conclusão |
 | --- | --- | --- |
 | 1 | NFS-e Nacional. Consulta por chave, recuperação por DPS e emissão em produção restrita, com leiaute 1.02 e convivência com 1.01. | Contratos oficiais verificados, nota de teste consultada com certificado autorizado e reconciliação sem duplicidade. [NT 009][nfse] |
-| 2 | NF-e e NFC-e. Revisar extração e validação dos grupos da Reforma Tributária contra o leiaute da NT 2025.002 v1.60 e as regras atualizadas na v1.61. | Testes com XMLs sintéticos por versão e regressão para documentos anteriores. Cobertura publicada por operação. [Ato Técnico Conjunto nº 14/2026][ato14] |
+| 2 | NF-e e NFC-e. Revisar extração e validação de IBS e CBS conforme a [NT 2025.002 v1.61][nt-2025-002-v161]. Para Imposto Seletivo, usar a [NT 2026.013 v1.00][nt-is] e o [IT 2026.004 v1.00][it-is]. | Testes com XMLs sintéticos por versão e regressão para documentos anteriores. Cobertura publicada por operação. [Ato Técnico Conjunto nº 14/2026][ato14] |
 | 3 | CT-e e SPED. Mapear os leiautes aplicáveis, começando pelas lacunas de leitura que afetam os integradores. | Cada regra entregue tem fonte oficial, vigência, exemplo sintético e teste de regressão. [Cronograma oficial][cronograma] |
 
 O cronograma tem datas diferentes por documento, operação e perfil. Os portais oficiais são a referência de vigência. A publicação de uma Nota Técnica e a entrega da cobertura correspondente no MCP são marcos distintos.
