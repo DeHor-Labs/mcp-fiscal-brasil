@@ -19,6 +19,14 @@ print(nfe.emitente.razao_social)
 print(nfe.totais.valor_nota)
 ```
 
+Na NF-e (modelo 55) e na NFC-e (modelo 65), `totais.valor_nota_com_tributos_reforma`
+traz o valor de `total/vNFTot` quando informado no XML. `totais.valor_nota`
+continua refletindo `total/ICMSTot/vNF`. O parser offline lê os valores declarados.
+A [NT 2025.002-RTC v1.61, regras W60-05 e W60-10][nt-rtc] prevê essas
+validações da SEFAZ em homologação em 29/03/2027 e em produção em 26/04/2027.
+
+[nt-rtc]: https://www.nfe.fazenda.gov.br/PORTAL/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=YtdheW9Fohk%3D#page=91
+
 ## Tool agentic
 
 Para validação consolidada (XML + chave + emissor), use [`validate_nfe_full`](../agentic/nfe.md).
