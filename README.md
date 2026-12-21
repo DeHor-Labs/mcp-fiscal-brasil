@@ -81,6 +81,8 @@ Reinicie o Claude Desktop. As ferramentas fiscais aparecem automaticamente, sem 
 
 ---
 
+[Consulte as referências oficiais de emissão e recolhimento da Reforma Tributária](docs/modules/nfe.md).
+
 ## O que é
 
 `mcp-fiscal-brasil` conecta assistentes de IA, ERPs, CRMs e automações internas ao universo fiscal brasileiro: **CNPJ, CPF, Simples Nacional, NFe, NFSe, SPED, eSocial, certidões e due diligence de fornecedores**.
