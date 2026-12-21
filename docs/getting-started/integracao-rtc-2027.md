@@ -17,6 +17,8 @@ No seu [cliente MCP](config.md#cliente-mcp), configure o comando `uvx` com o arg
 
 A resposta traz uma projeção de 2026 a 2033 e as premissas e limitações do cálculo. Preserve esses campos no seu produto. A projeção usa estimativas de referência e serve para comparar cenários. Confirme a obrigação, a vigência e a alíquota aplicável à operação antes de emitir ou apurar tributos. Em homologação, registre a versão do pacote usada. [Cronograma da Receita Federal][cronograma]
 
+Em 2027 e 2028, o cenário padrão considera IBS de 0,10%, dividido igualmente entre estado e município, e CBS com redução de 0,10 ponto percentual sobre a referência estimada. ICMS e ISS seguem integrais. Confira os arts. 344 e 347 da [LC 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm).
+
 ## Escolha o fluxo de entrada
 
 | Quem está integrando | Comece com | Como conferir |
