@@ -34,7 +34,7 @@
 
 ## Início rápido
 
-Vai integrar um ERP, uma plataforma de pagamentos ou um agente? Veja o [guia de integração para a Reforma Tributária em 2027](docs/getting-started/integracao-rtc-2027.md).
+Vai integrar um ERP, uma plataforma de pagamentos ou um agente? Veja o [guia de integração para a Reforma Tributária em 2027](docs/getting-started/integracao-rtc-2027.md). O guia inclui o cronograma técnico do Imposto Seletivo na NF-e e na NFC-e e o leiaute preliminar da NFS-e Digi.
 
 ```bash
 uvx mcp-fiscal-brasil

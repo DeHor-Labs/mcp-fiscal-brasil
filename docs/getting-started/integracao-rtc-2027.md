@@ -35,12 +35,22 @@ A **v1.61**, publicada em 09/12/2026, traz 11 ajustes de validação com implant
 
 O Ato Técnico Conjunto nº 14/2026 também aprovou a **NT 2026.011 v1.00**, que consolida os eventos da Reforma Tributária na NF-e e na NFC-e e introduz novos eventos, e a **NT 2026.010 v1.10**, que atualiza o leiaute do DANFE. A cobertura desses eventos e da geração do DANFE está fora do teste de leitura com `parse_nfe_xml`. [Ato nº 14][ato14] · [Eventos][nt-eventos] · [DANFE][nt-danfe]
 
+### Imposto Seletivo na NF-e e na NFC-e
+
+Publicada em 18/12/2026, a **NT 2026.013 v1.00** passa a definir os campos e as regras do Imposto Seletivo para os modelos 55 e 65. Nesse tema, ela substitui as versões anteriores da NT 2025.002. O cronograma da nota prevê campos e regras em homologação em **25/01/2027**, novos campos em produção em **02/02/2027** e validações em produção em **15/03/2027**. [Aviso oficial][aviso-is] · [NT 2026.013, p. 3][nt-is]
+
+O **IT 2026.004 v1.00** publica as tabelas `cClassTribIS` (inclui os códigos `CSTIS`) e `NCMIS` (NCM e EXTIPI). O informe prevê as tabelas em homologação em **21/01/2027** e em produção em **02/02/2027**. A integração deve conferir a classificação, a leitura dos grupos de IS por item e a totalização. Use as fontes oficiais para validar a operação. A leitura de XML pelo MCP cobre campos selecionados e não certifica o cumprimento dessas regras. [IT 2026.004][it-is] · [Tabelas oficiais][tabelas-is]
+
+## NFS-e Digi para plataformas e serviços digitais
+
+A **NT SE/CGNFS-e 011 v1.00**, datada de 11/12 e divulgada em 18/12/2026, apresenta o leiaute preliminar da NFS-e Digi no Anexo X. O foco inicial é streaming nos subitens 1.03, 1.05 e 1.09. O modelo usa ReOps (Reporte de Operação de Consumo) e Protobuf para transmitir lotes e processar cada operação individualmente. A integração da NFS-e convencional segue pelo leiaute da NT 009. Para implementar a Digi, aguarde o manual de integração, as regras de credenciamento, o cronograma e o ambiente de testes anunciados pelo Portal. [Comunicado oficial][aviso-digi] · [NT 011][nt-digi] · [Anexo X][anexo-digi]
+
 ## Próximas entregas para 2027
 
 | Prioridade | Entrega | Critério de conclusão |
 | --- | --- | --- |
 | 1 | NFS-e Nacional. Consulta por chave, recuperação por DPS e emissão em produção restrita, com leiaute 1.02 e convivência com 1.01. | Contratos oficiais verificados, nota de teste consultada com certificado autorizado e reconciliação sem duplicidade. [NT 009][nfse] |
-| 2 | NF-e e NFC-e. Revisar extração e validação dos grupos da Reforma Tributária contra o leiaute da NT 2025.002 v1.60 e as regras atualizadas na v1.61. | Testes com XMLs sintéticos por versão e regressão para documentos anteriores. Cobertura publicada por operação. [Ato Técnico Conjunto nº 14/2026][ato14] |
+| 2 | NF-e e NFC-e. Revisar extração e validação de IBS e CBS conforme a [NT 2025.002 v1.61][nt-2025-002-v161]. Para Imposto Seletivo, usar a [NT 2026.013 v1.00][nt-is] e o [IT 2026.004 v1.00][it-is]. | Testes com XMLs sintéticos por versão e regressão para documentos anteriores. Cobertura publicada por operação. [Ato Técnico Conjunto nº 14/2026][ato14] |
 | 3 | CT-e e SPED. Mapear os leiautes aplicáveis, começando pelas lacunas de leitura que afetam os integradores. | Cada regra entregue tem fonte oficial, vigência, exemplo sintético e teste de regressão. [Cronograma oficial][cronograma] |
 
 O cronograma tem datas diferentes por documento, operação e perfil. Os portais oficiais são a referência de vigência. A publicação de uma Nota Técnica e a entrega da cobertura correspondente no MCP são marcos distintos.
@@ -56,3 +66,11 @@ O cronograma tem datas diferentes por documento, operação e perfil. Os portais
 [nt-2025-002-v161]: https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2025.002_v1.61_RTC_NF-e_IBS_CBS_IS.pdf#page=7
 
 [adn-consulta]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-municipios-api-adn-snnfse-v2.0-20251125.pdf/@@download/file#page=3
+
+[aviso-is]: https://www.nfe.fazenda.gov.br/PORTAl/informe.aspx?AspxAutoDetectCookieSupport=1&Informe=Cd5xq2ZVuEg%3D&ehCTG=false
+[nt-is]: https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D#page=3
+[it-is]: https://www.nfe.fazenda.gov.br/portaL/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=7%2FpL4JcNqWM%3D#page=3
+[tabelas-is]: https://www.nfe.fazenda.gov.br/PORTAl/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=%2FNJarYc9nus%3D
+[aviso-digi]: https://www.gov.br/nfse/pt-br/noticias/nfs-e-nacional-publica-nota-tecnica-no-011-2026-com-o-novo-modelo-para-plataformas-e-servicos-digitais
+[nt-digi]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-011-se-cgnfse-v1-0.pdf/@@display-file/file
+[anexo-digi]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_x-snnfsedigi-v1-00-1.xlsx/@@download/file
