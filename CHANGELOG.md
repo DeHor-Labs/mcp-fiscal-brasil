@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 - detalhes e migração
 
 Correções originadas do fork de Italo9 (github.com/Italo9/mcp-fiscal-brasil),
 portadas seletivamente para o repositório canônico.
 
 ### BREAKING CHANGES
 
+* Python 3.10 deixa de ser suportado: a versão mínima passa a ser a 3.11. Em
+  Python 3.10, o instalador mantém a 0.5.1
 * `consultar_status_sefaz` agora consulta o webservice real da SEFAZ
   (NfeStatusServico4, mTLS) em vez do proxy da BrasilAPI, e por isso passa a
   exigir certificado digital A1 configurado (`NFE_CERTIFICADO_PATH` /
