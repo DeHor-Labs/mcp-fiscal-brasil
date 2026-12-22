@@ -6,7 +6,7 @@ Notas Fiscais Eletronicas: consulta, validação de chave, parse de XML.
 
 - `consultar_nfe(chave_acesso)` - dados da NFe pela chave de 44 digitos
 - `validar_chave_nfe(chave_acesso)` - validação do DV (módulo 11)
-- `consultar_status_sefaz(uf)` - status do webservice SEFAZ por UF
+- `consultar_status_sefaz(uf)` - status do webservice SEFAZ por UF (exige certificado A1 desde a 0.6.0)
 
 ## Parser XML
 
