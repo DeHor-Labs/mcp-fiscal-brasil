@@ -12,3 +12,8 @@ reason = "Backlog aceito na auditoria de 2026-08-22: pymdown-extensions 10.21.3,
 id = "GHSA-h35f-9h28-mq5c"
 ignoreUntil = 2026-11-22
 reason = "Backlog aceito na auditoria de 2026-08-22: setuptools 82.0.1, dependencia transitiva via mkdocs-mermaid2-plugin, fix indisponivel sem bump direto; reavaliar ate a data"
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-21
+reason = "Excecao de 30 dias aprovada em 2026-12-22: pillow 13.0.0, gravidade media, sem versao corrigida. A falha exige ImageMath com divisao ou modulo; nem o projeto nem as dependencias instaladas chamam ImageMath (no qrcode ha so um comentario). Remover quando sair a correcao"
