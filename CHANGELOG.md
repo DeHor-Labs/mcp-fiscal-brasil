@@ -1,5 +1,61 @@
 # Changelog
 
+## [0.6.0](https://github.com/DeHor-Labs/mcp-fiscal-brasil/compare/v0.5.1...v0.6.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* Python 3.10 deixa de ser suportado; a versão mínima passa a ser a 3.11. Além disso, `consultar_status_sefaz` passa a exigir certificado digital A1 (`NFE_CERTIFICADO_PATH` e `NFE_CERTIFICADO_SENHA`), porque consulta o webservice real da SEFAZ.
+
+### Novas funcionalidades
+
+* **cnpj,nfe:** provedor premium opcional cpfcnpj.com.br (opt-in) ([#142](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/142)) ([10a3890](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/10a38904e157718e3fcd37afc166de132817487b))
+* **nfse:** documentar NT 009 e consultar adesão municipal ([#215](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/215)) ([dec2307](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/dec2307addc7fe12fd2c0b943f4efb45e4cdd297))
+
+
+### Correções
+
+* CLI sem traceback e status do Simples sem falso erro para CNPJ não optante ([#139](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/139)) ([46ae8f2](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/46ae8f2b4a87a0cd52243e061c36f439d818be18))
+* corrige ferramentas que liam endpoints de objeto como lista ([#107](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/107)) ([d055004](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/d055004f89bb0bea2505b212d39e156d624a83d1))
+* corrige vulnerabilidades de dependências (auditoria supply chain) ([#130](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/130)) ([6bccf21](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/6bccf2123a734392953928cffb8fd05fdc877a98))
+* **deps:** atualiza mcp para 1.30 (GHSA-84m7-p3x7-pcfv) ([#162](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/162)) ([e36c234](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/e36c23411631a669d721db72ad1f713907b0edbb))
+* **importacao:** avisa que PIS/COFINS-Importação valem até 31/12/2026 ([#228](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/228)) ([f197dfd](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/f197dfd6b60e61e3777de6b1cadc1e3a1a0c0522))
+* **nfe:** expõe total da nota com tributos da reforma ([#224](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/224)) ([50bdae7](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/50bdae7b34538c9dc43c37216c17664b9de5c0f3))
+* **nfe:** vincular assinatura ao infNFe e limitar leitura do certificado ([#124](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/124)) ([bba0a9f](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/bba0a9f896969940ab2f49a171fc75ea592401e4))
+* reimplementa consulta de status SEFAZ e porta correcoes do fork Italo9 ([#116](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/116)) ([34b648a](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/34b648ac2da35fdda288c1bda94438da3a767615))
+* **rtc:** detalha IBS e CBS de 2027 e 2028 ([#223](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/223)) ([b288744](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/b288744d4deb4b3fdf911ff820c4af6b5b4b8601))
+
+
+### Melhorias de desempenho
+
+* **cli:** reduz a inicialização na validação offline de CPF ([#219](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/219)) ([6739317](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/673931778ced09801a8aaf67899baeeb76a47dda))
+
+
+### Documentação
+
+* acentuar negativas no comparativo ([#123](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/123)) ([e78917a](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/e78917a7f6845b9f1b6701a61d20856ecf5fb5c8))
+* adiciona badge de cobertura de testes (85%) ao README ([#108](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/108)) ([fc2a086](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/fc2a086475de3f8059104594b61d79e3d31ec9ea))
+* adiciona landing page ([#161](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/161)) ([99bab13](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/99bab13b7414ecafb3c86bdc08e22d1d7fdda84c))
+* adiciona link da LinkedIn Newsletter no README ([#105](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/105)) ([ce614b6](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/ce614b652171f73c62b5acb711795a2e6c5814d0))
+* adiciona link do site e corrige contagem de ferramentas para 45 ([#163](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/163)) ([9cee1f4](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/9cee1f4212acc6fed3289830ef271fd8779ebe9b))
+* alinha comandos de contribuição com CI ([#111](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/111)) ([21b46a4](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/21b46a4d737de96f05512b05808984aa56e01c2e))
+* atualiza roadmap para o estado real (v0.5.x) e Star History responsivo a tema ([#106](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/106)) ([b0d3a74](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/b0d3a74e0255e2f8a145815ff533ac27fd95b9c7))
+* corrige acentos no README do wrapper npm ([#112](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/112)) ([9fbb1eb](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/9fbb1ebea47a45c7cf7966a67a972d3745e7670c))
+* corrige ancora de workflows no README ([#110](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/110)) ([6fbae4e](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/6fbae4e90b02b47f575719ce049627f2f2dd4d71))
+* guia de integração fiscal para 2027 ([#216](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/216)) ([7ee6445](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/7ee64457b3f44ebcf8c91d6a0e5bd2b8f9109885))
+* limpa cabeçalho do README (oculta mcp-name + corrige badge de downloads) ([#103](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/103)) ([7f2981f](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/7f2981f5354cb0fe1ed315cdf0bc03a25e1c46e9))
+* prepara os textos da versão 0.6.0 ([#229](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/229)) ([ae645d9](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/ae645d96990aa8778223b835e7d9cae3d6b9dd4a))
+* publica checklist verificável do MCP Fiscal ([#138](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/138)) ([c0ec426](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/c0ec42609e9bb477c3f6f1fdae844d5f2ee9a2ce))
+* referencia atos da reforma tributária de dezembro ([#222](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/222)) ([efdebba](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/efdebbaf8c45906522252faf90df7e95cac570ef))
+* registra a NT 008 v1.03 do DANFSe ([#221](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/221)) ([104e3c6](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/104e3c6a2ef85851af1416f63b6597df4675cd6b))
+* **rtc:** registra NFS-e Digi e Imposto Seletivo ([#226](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/226)) ([256fb1b](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/256fb1be0266d33fad99fde9274449d1946a9981))
+
+
+### Integração contínua
+
+* adiciona auditoria permanente de supply chain (osv-scanner + dependabot) ([df13676](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/df136768d8936fb7522f70fae38894d7234abd6a))
+* publica no registry MCP a partir do release-please ([#164](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/164)) ([903d4b1](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/903d4b15e8ae9a6f3516d6d75cd2a14c8d1686ab))
+
 ## 0.6.0 - detalhes e migração
 
 Correções originadas do fork de Italo9 (github.com/Italo9/mcp-fiscal-brasil),
