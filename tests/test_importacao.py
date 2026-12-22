@@ -30,8 +30,10 @@ Exemplo numérico de referência (validado - valores pós-correção fiscal):
 import math
 
 import pytest
+from fastmcp import FastMCP
 
 from mcp_fiscal_brasil._core import FiscalValidationError
+from mcp_fiscal_brasil.importacao import register
 from mcp_fiscal_brasil.importacao.tools import (
     calcular_tributos_importacao,
     consultar_aliquotas_importacao,
@@ -514,12 +516,47 @@ class TestCalcularTributosImportacao:
 # ---------------------------------------------------------------------------
 
 
+class TestVigenciaReforma2027:
+    """A partir de 01/01/2027 a CBS e o IBS substituem PIS/COFINS-Importação (LC 214/2025)."""
+
+    async def test_calculo_avisa_que_nao_vale_para_2027(self) -> None:
+        resp = await calcular_tributos_importacao(
+            ncm=_NCM_CERVEJA,
+            valor_aduaneiro=_VA,
+            uf_importador=_UF_SP,
+            aliquota_ii=_ALIQ_II,
+        )
+
+        aviso = " ".join(resp.disclaimers)
+        assert "31/12/2026" in aviso
+        assert "LC 214/2025" in aviso
+        assert "CBS" in aviso and "IBS" in aviso
+
+    async def test_consulta_avisa_que_defaults_valem_ate_2026(self) -> None:
+        resp = await consultar_aliquotas_importacao(_NCM_CERVEJA)
+
+        aviso = " ".join(resp.avisos)
+        assert "31/12/2026" in aviso
+        assert "LC 214/2025" in aviso
+
+    async def test_consulta_de_ncm_inexistente_mantem_os_dois_avisos(self) -> None:
+        resp = await consultar_aliquotas_importacao(_NCM_INEXISTENTE)
+
+        assert any("não encontrado" in aviso for aviso in resp.avisos)
+        assert any("31/12/2026" in aviso for aviso in resp.avisos)
+
+    async def test_descricoes_mcp_informam_a_vigencia(self) -> None:
+        app = FastMCP("teste-vigencia")
+        register(app)
+
+        for nome in ("consultar_aliquotas_importacao", "calcular_tributos_importacao"):
+            tool = await app.get_tool(nome)
+            assert tool is not None
+            assert "31/12/2026" in (tool.description or "")
+
+
 class TestRegisterImportacao:
     async def test_register_adiciona_2_tools(self) -> None:
-        from fastmcp import FastMCP
-
-        from mcp_fiscal_brasil.importacao._tools import register
-
         app_teste = FastMCP(name="test-importacao")
         register(app_teste)
         tools = await app_teste.list_tools()
@@ -531,6 +568,4 @@ class TestRegisterImportacao:
         assert esperadas.issubset(nomes), f"Tools faltando: {esperadas - nomes}"
 
     def test_register_funcao_exportada(self) -> None:
-        from mcp_fiscal_brasil.importacao import register
-
         assert callable(register)

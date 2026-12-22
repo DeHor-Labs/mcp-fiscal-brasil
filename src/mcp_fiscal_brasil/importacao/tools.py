@@ -26,6 +26,9 @@ benefícios fiscais estaduais específicos e alíquotas diferenciadas de PIS/COF
 (ex: produtos farmacêuticos, máquinas, veículos) estão fora do escopo do MVP.
 A alíquota II (TEC) não está disponível em fonte offline estruturada e deve ser
 informada pelo usuário.
+
+VIGÊNCIA: a cascata vale para fatos geradores até 31/12/2026. CBS, IBS e Imposto
+Seletivo na importação (LC 214/2025, art. 69) ainda não são calculados.
 """
 
 from __future__ import annotations
@@ -70,7 +73,17 @@ _UFS_VALIDAS: frozenset[str] = frozenset(ICMS_ALIQUOTA_INTERNA.keys())
 
 _MODAIS_VALIDOS: frozenset[str] = frozenset({"maritimo", "aereo", "terrestre", "postal"})
 
+# LC 214/2025, art. 542, XXIII, "a": revoga os arts. 1º a 20 da Lei 10.865/2004
+# (PIS/COFINS-Importação) a partir de 01/01/2027. A base de IBS e CBS está no art. 69.
+_AVISO_VIGENCIA_PIS_COFINS: str = (
+    "VIGÊNCIA: PIS/COFINS-Importação valem para fatos geradores até 31/12/2026. A LC 214/2025 "
+    "(art. 542, XXIII, 'a') revoga essas contribuições a partir de 01/01/2027. CBS e IBS na "
+    "importação têm base de cálculo própria (art. 69). Esta ferramenta ainda NÃO calcula CBS, "
+    "IBS nem Imposto Seletivo: não use o total para importações de 2027 em diante."
+)
+
 _DISCLAIMERS: list[str] = [
+    _AVISO_VIGENCIA_PIS_COFINS,
     (
         "DISCLAIMER: Os valores calculados são estimativas para planejamento fiscal e NÃO "
         "substituem o cálculo oficial pelo SISCOMEX nem a conferência por despachante aduaneiro "
@@ -173,7 +186,7 @@ async def consultar_aliquotas_importacao(ncm: str) -> AliquotasImportacaoRespons
 
     dado_ncm = await asyncio.to_thread(_buscar_dados_ncm_sync, codigo)
 
-    avisos: list[str] = []
+    avisos: list[str] = [_AVISO_VIGENCIA_PIS_COFINS]
     aliquota_ipi: float | None = None
     descricao_ncm: str | None = None
 
