@@ -1,3 +1,4 @@
+import re
 """Ferramentas MCP para analise de arquivos SPED."""
 
 from datetime import date
@@ -130,29 +131,33 @@ def _to_date(valor: str) -> date | None:
     return None
 
 
-def _parse_abertura(campos: list[str]) -> InfoAberturaSPED:
-    """Analisa o registro 0000 (abertura) do arquivo SPED."""
+def _parse_abertura(campos: list[str]) -> tuple["InfoAberturaSPED", bool]:
+    """Analisa o registro 0000 (abertura) do arquivo SPED.
 
-    # Leiaute EFD ICMS/IPI e EFD Contribuições:
-    # |REG|COD_VER|TIP_ESCRIT|IND_SIT|NUM_REC_SCP|NOME|CNPJ|CPF|UF|IE|COD_MUN|SUFRAMA|IND_PERFIL|IND_ATIV|
+    Detecta o leiaute:
+    - EFD ICMS/IPI: |REG|COD_VER|TIP_ESC|IND_SIT|NUM_REC|NOME|CNPJ|CPF|UF|IE|COD_MUN|SUFRAMA|IND_PERFIL|IND_ATIV|
+    - EFD Contribuicoes: |REG|COD_VER|TIPO_ESC|IND_SIT_ESP|NUM_REC_ANT|DT_INI|DT_FIN|NOME|CNPJ|UF|COD_MUN|SUFRAMA|IND_NAT_PJ|IND_ATIV|
+    Retorna (abertura, eh_contribuicoes).
+    """
     def get(i: int) -> str | None:
         return campos[i].strip() if i < len(campos) and campos[i].strip() else None
 
+    # Contribuicoes tem DT_INI/DT_FIN (8 digitos) na posicao 5; ICMS/IPI tem NUM_REC (37 dig.) ou vazio
+    eh_contribuicoes = bool(re.fullmatch(r"[0-9]{8}", campos[5] or "")) if len(campos) > 5 else False
+
+    if eh_contribuicoes:
+        abertura = InfoAberturaSPED(
+            codigo_versao_leiaute=get(1), tipo_escrituracao=get(2), indicador_situacao=get(3),
+            num_rec_scp=get(4), nome_empresarial=get(7), cnpj=get(8), uf=get(9),
+            cod_municipio=get(10), suframa=get(11), ind_perfil=get(12), ind_ativ=get(13),
+        )
+        return abertura, True
+
     return InfoAberturaSPED(
-        codigo_versao_leiaute=get(1),
-        tipo_escrituracao=get(2),
-        indicador_situacao=get(3),
-        num_rec_scp=get(4),
-        nome_empresarial=get(5),
-        cnpj=get(6),
-        cpf=get(7),
-        uf=get(8),
-        ie=get(9),
-        cod_municipio=get(10),
-        suframa=get(11),
-        ind_perfil=get(12),
-        ind_ativ=get(13),
-    )
+        codigo_versao_leiaute=get(1), tipo_escrituracao=get(2), indicador_situacao=get(3),
+        num_rec_scp=get(4), nome_empresarial=get(5), cnpj=get(6), cpf=get(7), uf=get(8),
+        ie=get(9), cod_municipio=get(10), suframa=get(11), ind_perfil=get(12), ind_ativ=get(13),
+    ), False
 
 
 async def analisar_sped(conteudo: str, nome_arquivo: str | None = None) -> SPEDAnaliseResponse:
@@ -191,11 +196,13 @@ async def analisar_sped(conteudo: str, nome_arquivo: str | None = None) -> SPEDA
 
         # Registro de abertura
         if registro == "0000" and abertura is None:
-            abertura = _parse_abertura(campos)
-            # Período fica no próximo campo após ind_ativ (índice 14 e 15)
-            if len(campos) > 15:
-                periodo_inicial = _to_date(campos[14])
-                periodo_final = _to_date(campos[15])
+            abertura, eh_contribuicoes = _parse_abertura(campos)
+            # Periodo: Contribuicoes em DT_INI/DT_FIN (5 e 6); ICMS/IPI apos ind_ativ (14 e 15)
+            i_ini, i_fin = (5, 6) if eh_contribuicoes else (14, 15)
+            if len(campos) > i_fin:
+                periodo_inicial = _to_date(campos[i_ini])
+                periodo_final = _to_date(campos[i_fin])
+
 
     tipo_sped = "Desconhecido"
     if abertura and abertura.tipo_escrituracao:
