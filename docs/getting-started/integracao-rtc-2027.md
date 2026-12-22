@@ -37,11 +37,19 @@ A **v1.61**, publicada em 09/12/2026, traz 11 ajustes de validação com implant
 
 O Ato Técnico Conjunto nº 14/2026 também aprovou a **NT 2026.011 v1.00**, que consolida os eventos da Reforma Tributária na NF-e e na NFC-e e introduz novos eventos, e a **NT 2026.010 v1.10**, que atualiza o leiaute do DANFE. A cobertura desses eventos e da geração do DANFE está fora do teste de leitura com `parse_nfe_xml`. [Ato nº 14][ato14] · [Eventos][nt-eventos] · [DANFE][nt-danfe]
 
+Para validar XML de NF-e, use o **Pacote de Liberação nº 010i v1.03**, publicado em 21/12/2026, no lugar da v1.02. A comparação dos arquivos XSD das duas versões mostra três mudanças: `cIdentProd` passa a aceitar até 500 ocorrências, `vBCIBSCBS` fica opcional no grupo de totais de IBS e CBS, e o cancelamento de evento (110001) aceita o tipo de evento 110300. [Pacote v1.03][pl-010i]
+
 ### Imposto Seletivo na NF-e e na NFC-e
 
 Publicada em 18/12/2026, a **NT 2026.013 v1.00** passa a definir os campos e as regras do Imposto Seletivo para os modelos 55 e 65. Nesse tema, ela substitui as versões anteriores da NT 2025.002. O cronograma da nota prevê campos e regras em homologação em **25/01/2027**, novos campos em produção em **02/02/2027** e validações em produção em **15/03/2027**. [Aviso oficial][aviso-is] · [NT 2026.013, p. 3][nt-is]
 
 O **IT 2026.004 v1.00** publica as tabelas `cClassTribIS` (inclui os códigos `CSTIS`) e `NCMIS` (NCM e EXTIPI). O informe prevê as tabelas em homologação em **21/01/2027** e em produção em **02/02/2027**. A integração deve conferir a classificação, a leitura dos grupos de IS por item e a totalização. Use as fontes oficiais para validar a operação. A leitura de XML pelo MCP cobre campos selecionados e não certifica o cumprimento dessas regras. [IT 2026.004][it-is] · [Tabelas oficiais][tabelas-is]
+
+## Importação de bens materiais
+
+A LC 214/2025 revoga PIS/COFINS-Importação a partir de **01/01/2027** (art. 542, XXIII, "a"). A importação passa a ter CBS e IBS, com a base de cálculo do art. 69. O **Ato Conjunto RFB/CGIBS nº 19/2026**, publicado no site do CGIBS em 22/12/2026, inclui nessa base taxas cobradas até a liberação do bem, como a de Avaliação da Conformidade, a TFPC e as de inspeção agropecuária. O valor vai em campo próprio da DUIMP ou da DIR. [LC 214/2025][lc214] · [Ato nº 19][ato19]
+
+As ferramentas `calcular_tributos_importacao` e `consultar_aliquotas_importacao` valem para fatos geradores até **31/12/2026**. Elas ainda não calculam CBS, IBS nem Imposto Seletivo e trazem esse aviso na resposta.
 
 ## NFS-e Digi para plataformas e serviços digitais
 
@@ -73,6 +81,9 @@ O cronograma tem datas diferentes por documento, operação e perfil. Os portais
 [nt-is]: https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D#page=3
 [it-is]: https://www.nfe.fazenda.gov.br/portaL/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=7%2FpL4JcNqWM%3D#page=3
 [tabelas-is]: https://www.nfe.fazenda.gov.br/PORTAl/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=%2FNJarYc9nus%3D
+[pl-010i]: https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=2ZYbFrRFKL8%3D
+[lc214]: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm
+[ato19]: https://www.cgibs.gov.br/upload/arquivos/202612/22064506-ato-conjunto-rfb-cgibs-19-18-12-dou-1.pdf
 [aviso-digi]: https://www.gov.br/nfse/pt-br/noticias/nfs-e-nacional-publica-nota-tecnica-no-011-2026-com-o-novo-modelo-para-plataformas-e-servicos-digitais
 [nt-digi]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-011-se-cgnfse-v1-0.pdf/@@display-file/file
 [anexo-digi]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_x-snnfsedigi-v1-00-1.xlsx/@@download/file
