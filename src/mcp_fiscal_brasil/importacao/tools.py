@@ -77,10 +77,9 @@ _MODAIS_VALIDOS: frozenset[str] = frozenset({"maritimo", "aereo", "terrestre", "
 # (PIS/COFINS-Importação) a partir de 01/01/2027. A base de IBS e CBS está no art. 69.
 _AVISO_VIGENCIA_PIS_COFINS: str = (
     "VIGÊNCIA: PIS/COFINS-Importação valem para fatos geradores até 31/12/2026. A LC 214/2025 "
-    "(art. 542, XXIII, 'a') revoga essas contribuições a partir de 01/01/2027, quando a "
-    "importação passa a ter CBS e IBS, com base de cálculo própria (art. 69). Esta ferramenta "
-    "ainda NÃO calcula CBS, IBS nem Imposto Seletivo: não use o total para importações de 2027 "
-    "em diante."
+    "(art. 542, XXIII, 'a') revoga essas contribuições a partir de 01/01/2027. CBS e IBS na "
+    "importação têm base de cálculo própria (art. 69). Esta ferramenta ainda NÃO calcula CBS, "
+    "IBS nem Imposto Seletivo: não use o total para importações de 2027 em diante."
 )
 
 _DISCLAIMERS: list[str] = [

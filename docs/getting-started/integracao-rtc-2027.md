@@ -47,7 +47,7 @@ O **IT 2026.004 v1.00** publica as tabelas `cClassTribIS` (inclui os códigos `C
 
 ## Importação de bens materiais
 
-A LC 214/2025 revoga PIS/COFINS-Importação a partir de **01/01/2027** (art. 542, XXIII, "a"). A importação passa a ter CBS e IBS, com a base de cálculo do art. 69. O **Ato Conjunto RFB/CGIBS nº 19/2026**, publicado no site do CGIBS em 22/12/2026, inclui nessa base taxas cobradas até a liberação do bem, como a de Avaliação da Conformidade, a TFPC e as de inspeção agropecuária. O valor vai em campo próprio da DUIMP ou da DIR. [LC 214/2025][lc214] · [Ato nº 19][ato19]
+A LC 214/2025 revoga PIS/COFINS-Importação a partir de **01/01/2027** (art. 542, XXIII, "a"). CBS e IBS na importação têm base de cálculo própria, definida no art. 69. O **Ato Conjunto RFB/CGIBS nº 19/2026**, publicado no site do CGIBS em 22/12/2026, inclui nessa base taxas cobradas até a liberação do bem, como a de Avaliação da Conformidade, a TFPC e as de inspeção agropecuária. O valor vai em campo próprio da DUIMP ou da DIR. [LC 214/2025][lc214] · [Ato nº 19][ato19]
 
 As ferramentas `calcular_tributos_importacao` e `consultar_aliquotas_importacao` valem para fatos geradores até **31/12/2026**. Elas ainda não calculam CBS, IBS nem Imposto Seletivo e trazem esse aviso na resposta.
 
