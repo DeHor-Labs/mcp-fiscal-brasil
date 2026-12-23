@@ -59,7 +59,7 @@ Adicione em `claude_desktop_config.json`:
     }
     ```
 
-Reinicie o Claude Desktop. O servidor aparece como `fiscal-brasil` com 46 ferramentas.
+Reinicie o Claude Desktop. O servidor aparece como `fiscal-brasil` com 46 ferramentas na versão 0.6.0.
 
 ### Claude Code (CLI)
 

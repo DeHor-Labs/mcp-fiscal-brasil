@@ -64,7 +64,7 @@ A NFS-e Via documenta a exploração de rodovias com cobrança de pedágio. A no
 | Aceite | 203202 | Vincula o CPF ou CNPJ do adquirente à nota |
 | Rejeição | 203204 | Exige `cMotivo` de 1 a 8 ou 99. O 99 exige `xMotivoRejeita` |
 
-Para uso manual, a página de links do Portal indica os serviços de [manifestação][via-manifestacao] e de [consulta][via-consulta] na Receita Federal. A integração por API exige certificado ICP-Brasil. O MCP não consulta a NFS-e Via nem envia a manifestação. [Links oficiais][via-links]
+Para uso manual, a página de links do Portal indica os serviços de [manifestação][via-manifestacao] e de [consulta][via-consulta] na Receita Federal. A integração por API exige certificado ICP-Brasil. A ferramenta `parse_nfse_via_xml`, disponível após a versão 0.6.0, lê offline o XML da nota ou da manifestação e confere o dígito da chave. O MCP não consulta a NFS-e Via no ADN, não valida a assinatura e não envia a manifestação. [Leiaute, Anexo IV v1.00.05][via-leiaute] [Links oficiais][via-links]
 
 ## Próximas entregas para 2027
 
@@ -96,6 +96,7 @@ O cronograma tem datas diferentes por documento, operação e perfil. Os portais
 [lc214]: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm
 [ato19]: https://www.cgibs.gov.br/upload/arquivos/202612/22064506-ato-conjunto-rfb-cgibs-19-18-12-dou-1.pdf
 [via-guia]: https://www.gov.br/nfse/pt-br/nfs-e-via/documentacao-tecnica/manuais-e-anexos/anexo-vi-guia-para-manifestacao-do-adquirente-v-01-02-1.pdf/@@display-file/file#page=4
+[via-leiaute]: https://www.gov.br/nfse/pt-br/nfs-e-via/documentacao-tecnica/manuais-e-anexos/anexo-iv-leiautesrn_adn-snnfsevia_v1-00-05.xlsx/@@download/file
 [via-links]: https://www.gov.br/nfse/pt-br/nfs-e-via/links
 [via-manifestacao]: https://servicos.receitafederal.gov.br/servico/nfsevia-manifestacao
 [via-consulta]: https://servicos.receitafederal.gov.br/servico/nfsevia-consulta
