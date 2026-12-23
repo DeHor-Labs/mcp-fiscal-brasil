@@ -631,7 +631,8 @@ def tool_consultar_adesao_nfse(municipio: str, uf: str) -> dict[str, str]:
         "Na nota, extrai praça, veículo, valores, ISSQN, IBS e CBS. Na manifestação, informa "
         "aceite (203202) ou rejeição (203204) e o motivo. Confere o dígito da chave de 50 posições. "
         "Não consulta o ADN, não valida a assinatura e não envia a manifestação. "
-        "O CPF do adquirente sai mascarado."
+        "O CPF do adquirente sai mascarado, mas o nome do adquirente e a placa do veículo "
+        "saem visíveis para o modelo que chamou a ferramenta."
     ),
     annotations={"readOnlyHint": True, "openWorldHint": False},
 )
