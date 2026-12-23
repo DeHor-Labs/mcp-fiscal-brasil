@@ -52,6 +52,7 @@ from .nfe.tools import (
     validar_chave_nfe,
 )
 from .nfse.tools import consultar_adesao_nfse, consultar_nfse
+from .nfse.via import parse_nfse_via_xml
 from .shared.validators import normalizar_cnpj, validate_cnpj_qualquer
 from .simples.tools import consultar_simples_nacional
 from .sped.tools import analisar_sped, listar_registros_sped
@@ -621,6 +622,21 @@ async def tool_manifestar_nfe(
 )
 def tool_consultar_adesao_nfse(municipio: str, uf: str) -> dict[str, str]:
     return consultar_adesao_nfse(municipio, uf)
+
+
+@app.tool(
+    name="parse_nfse_via_xml",
+    description=(
+        "Lê o XML de uma NFS-e Via (nota de pedágio) ou da manifestação do adquirente, offline. "
+        "Na nota, extrai praça, veículo, valores, ISSQN, IBS e CBS. Na manifestação, informa "
+        "aceite (203202) ou rejeição (203204) e o motivo. Confere o dígito da chave de 50 posições. "
+        "Não consulta o ADN, não valida a assinatura e não envia a manifestação. "
+        "O CPF do adquirente sai mascarado."
+    ),
+    annotations={"readOnlyHint": True, "openWorldHint": False},
+)
+def tool_parse_nfse_via_xml(xml_content: str) -> dict[str, Any]:
+    return parse_nfse_via_xml(xml_content).model_dump(mode="json")
 
 
 @app.tool(
