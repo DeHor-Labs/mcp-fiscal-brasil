@@ -208,12 +208,12 @@ class TestManifestacao:
         assert doc.manifestacao is not None
         assert doc.manifestacao.adquirente_documento == "***"
 
-    def test_oculta_cpf_em_texto_livre(self) -> None:
-        extra = (
-            "<cMotivo>99</cMotivo>"
-            "<xMotivoRejeita>CPF 123.456.789-09 vendeu o veiculo</xMotivoRejeita>"
-        )
-        xml = _evento("203204", extra).replace("Frota Ficticia", "Joao 12345678909")
+    @pytest.mark.parametrize(
+        "cpf", ["12345678909", "123.456.789-09", "123 456 789 09", "123 . 456 . 789 - 09"]
+    )
+    def test_oculta_cpf_em_texto_livre(self, cpf: str) -> None:
+        extra = f"<cMotivo>99</cMotivo><xMotivoRejeita>CPF {cpf} vendeu o veiculo</xMotivoRejeita>"
+        xml = _evento("203204", extra).replace("Frota Ficticia", f"Joao {cpf}")
 
         doc = parse_nfse_via_xml(xml)
 
@@ -311,6 +311,17 @@ class TestEntradaInvalida:
 
         with pytest.raises(FiscalError, match="DTD"):
             parse_nfse_via_xml(xml)
+
+    def test_recusa_evento_nao_suportado_com_chave_valida(self) -> None:
+        with pytest.raises(FiscalError, match="Evento não suportado"):
+            parse_nfse_via_xml(_evento("101101"))
+
+    @pytest.mark.parametrize("em_bytes", [True, False])
+    def test_limite_inclui_a_declaracao_xml(self, em_bytes: bool) -> None:
+        xml = f'<?xml version="1.0"{" " * (1024 * 1024)}?>' + _nota()
+
+        with pytest.raises(FiscalError, match="1 MB"):
+            parse_nfse_via_xml(xml.encode() if em_bytes else xml)
 
     def test_recusa_xml_acima_do_limite(self) -> None:
         xml = _nota().replace("Praca Teste", "x" * (1024 * 1024))

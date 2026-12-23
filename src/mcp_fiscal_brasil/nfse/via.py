@@ -51,7 +51,7 @@ _BASE_CHAVE_RE = re.compile(r"[0-9A-Z]{49}")
 _CHAVE_RE = re.compile(r"[0-9A-Z]{49}[0-9]")
 # Até 15 dígitos com 2 decimais (1-15V2), faixa que o float representa sem perder centavos.
 _VALOR_RE = re.compile(r"[0-9]{1,13}(\.[0-9]{1,2})?")
-_CPF_NO_TEXTO_RE = re.compile(r"(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)")
+_CPF_NO_TEXTO_RE = re.compile(r"(?<!\d)\d{3}[.\-/\s]*\d{3}[.\-/\s]*\d{3}[.\-/\s]*\d{2}(?!\d)")
 _DECLARACAO_XML_RE = re.compile(r"^\s*<\?xml[^>]*\?>")
 
 
@@ -244,13 +244,14 @@ def _ler_manifestacao(inf: etree._Element, chave: str, avisos: list[str]) -> Man
 
 def _ler_raiz(xml_content: str | bytes) -> etree._Element:
     """Limita o tamanho e recusa DTD, que não existe em documento fiscal legítimo."""
+    tamanho = len(xml_content.encode() if isinstance(xml_content, str) else xml_content)
+    if tamanho > TAMANHO_MAXIMO_BYTES:
+        raise FiscalValidationError(
+            "O XML passa do limite de 1 MB.", field="xml_content", value=tamanho
+        )
     if isinstance(xml_content, str):
         # O texto já foi decodificado, então a codificação declarada não vale mais.
         xml_content = _DECLARACAO_XML_RE.sub("", xml_content.lstrip("\ufeff"), count=1).encode()
-    if len(xml_content) > TAMANHO_MAXIMO_BYTES:
-        raise FiscalValidationError(
-            "O XML passa do limite de 1 MB.", field="xml_content", value=len(xml_content)
-        )
     raiz = parse_xml(xml_content)
     if raiz.getroottree().docinfo.internalDTD is not None:
         raise FiscalValidationError(
