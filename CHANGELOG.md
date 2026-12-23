@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/DeHor-Labs/mcp-fiscal-brasil/compare/v0.6.0...v0.7.0) (2026-12-23)
+
+
+### Novas funcionalidades
+
+* lê o XML da NFS-e Via e da manifestação do adquirente ([#232](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/232)) ([76dee95](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/76dee95adcbbf8c2f836dc06306817715c4502f5))
+
+
+### Documentação
+
+* explica a manifestação do adquirente na NFS-e Via ([#230](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/230)) ([8d7ec00](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/8d7ec003a2c55b88e5a8a7a229c372118887cf74))
+
 ## [0.6.0](https://github.com/DeHor-Labs/mcp-fiscal-brasil/compare/v0.5.1...v0.6.0) (2026-12-22)
 
 
