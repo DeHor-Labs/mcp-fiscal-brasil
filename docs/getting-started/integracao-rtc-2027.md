@@ -55,6 +55,17 @@ As ferramentas `calcular_tributos_importacao` e `consultar_aliquotas_importacao`
 
 A **NT SE/CGNFS-e 011 v1.00**, datada de 11/12 e divulgada em 18/12/2026, apresenta o leiaute preliminar da NFS-e Digi no Anexo X. O foco inicial é streaming nos subitens 1.03, 1.05 e 1.09. O modelo usa ReOps (Reporte de Operação de Consumo) e Protobuf para transmitir lotes e processar cada operação individualmente. A integração da NFS-e convencional segue pelo leiaute da NT 009. Para implementar a Digi, aguarde o manual de integração, as regras de credenciamento, o cronograma e o ambiente de testes anunciados pelo Portal. [Comunicado oficial][aviso-digi] · [NT 011][nt-digi] · [Anexo X][anexo-digi]
 
+## NFS-e Via e crédito de pedágio
+
+A NFS-e Via documenta a exploração de rodovias com cobrança de pedágio. A nota sai sem identificar o tomador. Segundo o guia oficial, o evento de **manifestação do adquirente** é o único meio de associar o CPF ou CNPJ à operação, e as empresas precisam dele para se apropriar dos créditos de IBS e CBS. O recibo da praça (RPV) não é documento fiscal. Ele traz a chave de 50 posições usada na consulta e na manifestação. O Portal republicou o Anexo VI v1.02 em 22/12/2026. [Guia da manifestação, pp. 4 a 8][via-guia]
+
+| Evento | Código | Observação |
+| --- | --- | --- |
+| Aceite | 203202 | Vincula o CPF ou CNPJ do adquirente à nota |
+| Rejeição | 203204 | Exige `cMotivo` de 1 a 8 ou 99. O 99 exige `xMotivoRejeita` |
+
+Para uso manual, a página de links do Portal indica os serviços de [manifestação][via-manifestacao] e de [consulta][via-consulta] na Receita Federal. A integração por API exige certificado ICP-Brasil. O MCP não consulta a NFS-e Via nem envia a manifestação. [Links oficiais][via-links]
+
 ## Próximas entregas para 2027
 
 | Prioridade | Entrega | Critério de conclusão |
@@ -84,6 +95,10 @@ O cronograma tem datas diferentes por documento, operação e perfil. Os portais
 [pl-010i]: https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=2ZYbFrRFKL8%3D
 [lc214]: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm
 [ato19]: https://www.cgibs.gov.br/upload/arquivos/202612/22064506-ato-conjunto-rfb-cgibs-19-18-12-dou-1.pdf
+[via-guia]: https://www.gov.br/nfse/pt-br/nfs-e-via/documentacao-tecnica/manuais-e-anexos/anexo-vi-guia-para-manifestacao-do-adquirente-v-01-02-1.pdf/@@display-file/file#page=4
+[via-links]: https://www.gov.br/nfse/pt-br/nfs-e-via/links
+[via-manifestacao]: https://servicos.receitafederal.gov.br/servico/nfsevia-manifestacao
+[via-consulta]: https://servicos.receitafederal.gov.br/servico/nfsevia-consulta
 [aviso-digi]: https://www.gov.br/nfse/pt-br/noticias/nfs-e-nacional-publica-nota-tecnica-no-011-2026-com-o-novo-modelo-para-plataformas-e-servicos-digitais
 [nt-digi]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-011-se-cgnfse-v1-0.pdf/@@display-file/file
 [anexo-digi]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_x-snnfsedigi-v1-00-1.xlsx/@@download/file
