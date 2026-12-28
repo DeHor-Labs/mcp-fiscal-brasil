@@ -1,6 +1,6 @@
 # NFS-e Nacional: cobertura da NT 009
 
-O Portal da NFS-e confirmou a entrada das releases 1, 2 e 3 em produção em 08/12/2026, por volta das 20h. A Sefin Nacional v2 e o ADN v2 aceitam exclusivamente o leiaute 1.02 da NT 009. Os endereços anteriores continuam atendendo ao leiaute 1.01 (NT 004 e NT 007) durante a transição, com data de desligamento a divulgar. O Emissor Web dos subitens 99.02 a 99.05 tinha previsão de disponibilização até 11/12/2026. [Comunicado de produção][anuncio] · [Cronograma][cronograma] · [Documentação da RTC][rtc]
+O Portal da NFS-e confirmou a entrada das releases 1, 2 e 3 em produção em 08/12/2026, por volta das 20h. A Sefin Nacional v2 e o ADN v2 aceitam exclusivamente o leiaute 1.02 da NT 009. Os endereços anteriores continuam atendendo ao leiaute 1.01 (NT 004 e NT 007) durante a transição, com data de desligamento a divulgar. O cronograma confirma a implantação do Emissor Web dos subitens 99.02 a 99.05 em 23/12/2026. Na atualização de 24/12/2026, a Release 4 (evoluções do Simples Nacional) figura em desenvolvimento. [Comunicado de produção][anuncio] · [Cronograma][cronograma] · [Documentação da RTC][rtc]
 
 ## Acesso aos quatro contratos de produção
 
