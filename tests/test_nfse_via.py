@@ -341,3 +341,14 @@ async def test_ferramenta_mcp_le_a_nota() -> None:
     assert dados["chave_valida"] is True
     assert dados["nota"]["valor_cbs"] == 0.83
     assert dados["manifestacao"] is None
+
+
+async def test_descricao_informa_os_dados_que_saem_visiveis() -> None:
+    from mcp_fiscal_brasil.server import app
+
+    async with Client(app) as cliente:
+        ferramentas = await cliente.list_tools()
+
+    descricao = next(f.description for f in ferramentas if f.name == "parse_nfse_via_xml")
+    assert descricao is not None
+    assert "nome do adquirente e a placa do veículo saem visíveis" in descricao

@@ -66,6 +66,8 @@ A NFS-e Via documenta a exploração de rodovias com cobrança de pedágio. A no
 
 Para uso manual, a página de links do Portal indica os serviços de [manifestação][via-manifestacao] e de [consulta][via-consulta] na Receita Federal. A integração por API exige certificado ICP-Brasil. A ferramenta `parse_nfse_via_xml`, disponível após a versão 0.6.0, lê offline o XML da nota ou da manifestação e confere o dígito da chave. O MCP não consulta a NFS-e Via no ADN, não valida a assinatura e não envia a manifestação. [Leiaute, Anexo IV v1.00.05][via-leiaute] [Links oficiais][via-links]
 
+O CPF no campo de documento do adquirente sai mascarado. No nome e na justificativa, a ocultação cobre os formatos mais comuns, e um CPF escrito de outro jeito pode aparecer. O nome do adquirente e a placa do veículo saem visíveis e chegam ao modelo que chamou a ferramenta. Até agora, a leitura só foi testada com XML fictício, montado a partir do leiaute oficial.
+
 ## Próximas entregas para 2027
 
 | Prioridade | Entrega | Critério de conclusão |
