@@ -60,6 +60,12 @@ _CBS_REDUCAO_TRANSITORIA_PCT = 0.10
 _CBS_2027_PCT = round(_CBS_REFERENCIA_2027_PCT - _CBS_REDUCAO_TRANSITORIA_PCT, 2)
 _CBS_2028_PCT = round(_CBS_REFERENCIA_PCT - _CBS_REDUCAO_TRANSITORIA_PCT, 2)
 
+_NOTA_CBS_2028 = (
+    " A diferença entre 2027 e 2028 decorre da troca da alíquota oficial pela estimativa "
+    "do modelo e não indica redução prevista em lei. A referência oficial da CBS de 2028 "
+    "ainda não entrou no modelo."
+)
+
 # PIS/COFINS padrao: regime nao-cumulativo LP/LR ~9,25%; Simples embutido no DAS
 _PIS_COFINS_PADRAO_NAO_CUMULATIVO = 9.25
 # 3,65% e uma aproximacao conservadora baseada no regime cumulativo (PIS 0,65% + COFINS 3%),
@@ -210,7 +216,7 @@ def _nota_para_ano(ano: int, regime_atual: str) -> str:
     )
     nota_2028 = (
         nota_ibs + f"CBS estimada em {str(_CBS_2028_PCT).replace('.', ',')}% após redução de 0,10 "
-        "ponto percentual sobre a referência estimada." + nota_icms_iss
+        "ponto percentual sobre a referência estimada." + nota_icms_iss + _NOTA_CBS_2028
     )
     if regime_atual == "Simples Nacional":
         ressalva = " Cenário ilustrativo para o Simples Nacional, sem cálculo do DAS."
@@ -382,7 +388,7 @@ def simular_transicao_reforma_tributaria(
     # Avisos obrigatorios
     avisos: list[str] = [
         "AVISO - Alíquotas de referência: o IBS pleno (~17,7%) e a CBS de 2028 em diante "
-        "(~8,8% antes da redução transitória) são estimativas do modelo.",
+        "(~8,8% antes da redução transitória) são estimativas do modelo." + _NOTA_CBS_2028,
         "AVISO - Simples Nacional e MEI (ESTIMATIVA MUITO APROXIMADA): no Simples Nacional, "
         "PIS/COFINS, ICMS e ISS estao todos embutidos no DAS e nao sao apurados separadamente. "
         "O simulador modela esses tributos como se fossem independentes, o que superestima a "

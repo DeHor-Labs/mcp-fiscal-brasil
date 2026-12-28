@@ -175,7 +175,7 @@ def test_2027_carga_antiga_apenas_icms(faturamento_medio: float) -> None:
     assert abs(ano_2027.carga_regime_atual_pct - 18.0) < 0.01
 
 
-def test_2028_mantem_carga_antiga_de_2027(faturamento_medio: float) -> None:
+def test_2028_explica_retorno_a_estimativa(faturamento_medio: float) -> None:
     resultado = simular_transicao_reforma_tributaria(
         faturamento_anual=faturamento_medio,
         setor="comércio",
@@ -185,6 +185,16 @@ def test_2028_mantem_carga_antiga_de_2027(faturamento_medio: float) -> None:
     ano_2027 = next(r for r in resultado.resultados_por_ano if r.ano == 2027)
     ano_2028 = next(r for r in resultado.resultados_por_ano if r.ano == 2028)
     assert ano_2027.carga_regime_atual_pct == ano_2028.carga_regime_atual_pct
+    assert ano_2027.carga_regime_novo_pct == pytest.approx(10.5)
+    assert ano_2028.carga_regime_novo_pct == pytest.approx(8.8)
+    aviso_aliquotas = next(
+        aviso for aviso in resultado.avisos if "Alíquotas de referência" in aviso
+    )
+    for texto in (ano_2028.nota_ano, aviso_aliquotas):
+        assert "diferença entre 2027 e 2028" in texto
+        assert "estimativa do modelo" in texto
+        assert "não indica redução prevista em lei" in texto
+        assert "referência oficial da CBS de 2028 ainda não entrou no modelo" in texto
 
 
 # ---------------------------------------------------------------------------
