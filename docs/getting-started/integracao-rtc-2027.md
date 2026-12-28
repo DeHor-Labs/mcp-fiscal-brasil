@@ -17,7 +17,7 @@ No seu [cliente MCP](config.md#cliente-mcp), configure o comando `uvx` com o arg
 
 A resposta traz uma projeção de 2026 a 2033 e as premissas e limitações do cálculo. Preserve esses campos no seu produto. A projeção usa estimativas de referência e serve para comparar cenários. Confirme a obrigação, a vigência e a alíquota aplicável à operação antes de emitir ou apurar tributos. Em homologação, registre a versão do pacote usada. [Cronograma da Receita Federal][cronograma]
 
-Em 2027 e 2028, o cenário padrão considera IBS de 0,10%, dividido igualmente entre estado e município, e CBS com redução de 0,10 ponto percentual sobre a referência estimada. ICMS e ISS seguem integrais. Confira os arts. 344 e 347 da [LC 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm).
+Para 2027, a Resolução nº 61/2026 do Senado fixou a referência da CBS em **10,5%**. O IT 2026.002 v2.00 indica **10,4%** para a alíquota padrão da CBS após a redução de 0,10 ponto percentual do art. 347 da LC 214/2025, ressalvados os combustíveis do regime específico. O IBS padrão do biênio tem 0,05% estadual e 0,05% municipal (art. 344). A resolução fixa a referência apenas para 2027. O simulador da versão 0.6.0 ainda retorna 8,8% como estimativa combinada de CBS e IBS para 2027. Para esse exercício, use as fontes oficiais na apuração. [Resolução nº 61/2026][res61] · [IT 2026.002 v2.00][it-cbs] · [LC 214/2025][lc214]
 
 ## Escolha o fluxo de entrada
 
@@ -34,6 +34,10 @@ Use dados sintéticos no primeiro teste. Para dados fiscais reais, execute em am
 O Portal da NF-e anunciou três etapas de implantação em produção para a **NT 2025.002 v1.60**: 14/12/2026, 22/03/2027 e 26/04/2027. A primeira inclui novos campos no XML e ajustes de validação. Confira a etapa aplicável antes de atualizar o integrador. [Aviso de 04/12/2026][aviso-nfe]
 
 A **v1.61**, publicada em 09/12/2026, traz 11 ajustes de validação com implantação imediata em homologação e em produção. A versão cria a regra `UB122-12`, altera oito e remove duas. As três etapas acima seguem no cronograma. [NT 2025.002 v1.61, cronograma][nt-2025-002-v161]
+
+A **NT 2025.002 v1.62**, publicada em 23/12/2026, altera seis regras com aplicação imediata prevista nos dois ambientes: `B25-80`, `UB18-10`, `UB37-10`, `UB56-20`, `UB95a-20` e `UB100-10`. A nota prevê que a produção aceite as alíquotas de 2026 e de 2027 até 28/02/2027 para testes e validação. Consulte a legislação aplicável à operação para definir obrigações e cobrança. [NT 2025.002 v1.62, p. 7][nt-162]
+
+A **NT 2026.011 v1.01**, publicada em 23/12/2026, prevê aplicação imediata dos ajustes nas regras de eventos `2P21-70` e `P23-10`. [NT 2026.011 v1.01][nt-011-v101]
 
 O Ato Técnico Conjunto nº 14/2026 também aprovou a **NT 2026.011 v1.00**, que consolida os eventos da Reforma Tributária na NF-e e na NFC-e e introduz novos eventos, e a **NT 2026.010 v1.10**, que atualiza o leiaute do DANFE. A cobertura desses eventos e da geração do DANFE está fora do teste de leitura com `parse_nfe_xml`. [Ato nº 14][ato14] · [Eventos][nt-eventos] · [DANFE][nt-danfe]
 
@@ -73,7 +77,7 @@ O CPF no campo de documento do adquirente sai mascarado. No nome e na justificat
 | Prioridade | Entrega | Critério de conclusão |
 | --- | --- | --- |
 | 1 | NFS-e Nacional. Consulta por chave, recuperação por DPS e emissão em produção restrita, com leiaute 1.02 e convivência com 1.01. | Contratos oficiais verificados, nota de teste consultada com certificado autorizado e reconciliação sem duplicidade. [NT 009][nfse] |
-| 2 | NF-e e NFC-e. Revisar extração e validação de IBS e CBS conforme a [NT 2025.002 v1.61][nt-2025-002-v161]. Para Imposto Seletivo, usar a [NT 2026.013 v1.00][nt-is] e o [IT 2026.004 v1.00][it-is]. | Testes com XMLs sintéticos por versão e regressão para documentos anteriores. Cobertura publicada por operação. [Ato Técnico Conjunto nº 14/2026][ato14] |
+| 2 | NF-e e NFC-e. Revisar extração e validação de IBS e CBS conforme a [NT 2025.002 v1.62][nt-162]. Para Imposto Seletivo, usar a [NT 2026.013 v1.00][nt-is] e o [IT 2026.004 v1.00][it-is]. | Testes com XMLs sintéticos por versão e regressão para documentos anteriores. Cobertura publicada por operação. [Ato Técnico Conjunto nº 14/2026][ato14] |
 | 3 | CT-e e SPED. Mapear os leiautes aplicáveis, começando pelas lacunas de leitura que afetam os integradores. | Cada regra entregue tem fonte oficial, vigência, exemplo sintético e teste de regressão. [Cronograma oficial][cronograma] |
 
 O cronograma tem datas diferentes por documento, operação e perfil. Os portais oficiais são a referência de vigência. A publicação de uma Nota Técnica e a entrega da cobertura correspondente no MCP são marcos distintos.
@@ -105,3 +109,8 @@ O cronograma tem datas diferentes por documento, operação e perfil. Os portais
 [aviso-digi]: https://www.gov.br/nfse/pt-br/noticias/nfs-e-nacional-publica-nota-tecnica-no-011-2026-com-o-novo-modelo-para-plataformas-e-servicos-digitais
 [nt-digi]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-011-se-cgnfse-v1-0.pdf/@@display-file/file
 [anexo-digi]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_x-snnfsedigi-v1-00-1.xlsx/@@download/file
+
+[res61]: https://legis.senado.gov.br/norma/44612226/publicacao/44616287
+[it-cbs]: https://dfe-portal.svrs.rs.gov.br/DFE/DownloadArquivoEstatico/?sistema=DFE&tipoArquivo=16&nomeArquivo=IT+2026.002+v.2.00+-+Tabela+de+Aliquotas+da+CBS.pdf#page=4
+[nt-162]: https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2025.002_v1.62_RTC_NF-e_IBS_CBS_IS_261223_1900.pdf#page=7
+[nt-011-v101]: https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2026.011_v1.01_Eventos_RTC_261223_1230.pdf
