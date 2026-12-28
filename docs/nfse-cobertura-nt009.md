@@ -2,6 +2,8 @@
 
 O Portal da NFS-e confirmou a entrada das releases 1, 2 e 3 em produção em 08/12/2026, por volta das 20h. A Sefin Nacional v2 e o ADN v2 aceitam exclusivamente o leiaute 1.02 da NT 009. Os endereços anteriores continuam atendendo ao leiaute 1.01 (NT 004 e NT 007) durante a transição, com data de desligamento a divulgar. O cronograma confirma a implantação do Emissor Web dos subitens 99.02 a 99.05 em 23/12/2026. Na atualização de 24/12/2026, a Release 4 (evoluções do Simples Nacional) figura em desenvolvimento. [Comunicado de produção][anuncio] · [Cronograma][cronograma] · [Documentação da RTC][rtc]
 
+Na atualização de 24/12/2026, o catálogo de produção passou a listar o [manual do Emissor Público para municípios v1.3, §1.6][sefin-municipios-producao], o [manual do ADN para municípios v3.0, §1.7][adn-municipios-producao] e o [manual do ADN para contribuintes v1.2, §1.3][adn-contribuinte]. Os três indicam os endereços dos Swaggers de produção 1.01 e 1.02. O [guia do Emissor Web v1.5, §4.4][emissor-web-novas-operacoes] documenta a emissão para as novas operações. A validação das APIs continua dependendo de acesso aos Swaggers ou do contrato OpenAPI oficial.
+
 ## Acesso aos quatro contratos de produção
 
 | Serviço | Leiaute | Swagger oficial | Verificação de 09/12/2026 |
@@ -63,7 +65,7 @@ O manual para municípios e o guia de distribuição para contribuintes descreve
 | `POST /DFe/` | Recepção de lote municipal, ambos os manuais | Sem tool. P3 |
 | `GET /DFe/{UltimoNSU}` | Distribuição municipal a partir do último NSU, ambos os manuais | Sem tool. P3 |
 | `GET /DFe/{NSU}` | Consulta municipal de NSU específico, ambos os manuais. O guia de contribuintes também descreve esta rota em seu próprio perfil, com regras de certificado e procuração | Sem tool. P3 |
-| `GET /DFe/PrimeiroNSU/{data}` | Documento municipal de homologação §1.4.2. A versão de produção do manual consultado não lista o caminho | Sem tool. P3 |
+| `GET /DFe/PrimeiroNSU/{data}` | Manual municipal de homologação §1.4.2 e [manual de produção do ADN para contribuintes, §1.1, item c][adn-contribuinte]. A data é a de geração do NSU para distribuição e pode diferir da data de emissão da nota. Swagger por versão e perfil ainda pendente de verificação | Sem tool. P3 |
 | `GET /danfse/{chaveAcesso}` | Rota histórica para PDF. O Portal registra desativação da API DANFSe do ADN v1.0 em 03/08/2026. [Registro oficial][danfse-suspenso] | Sem tool. Para PDF automatizado, avaliar geração local a partir do XML autorizado |
 | `GET /NFSe/{ChaveAcesso}/Eventos` | Distribuição para contribuintes. A grafia e o perfil são os do guia, sem fundir a linha com a interface municipal | Sem tool. P2 |
 
@@ -123,7 +125,10 @@ Para o piloto alinhado com Pedro, o fluxo começa em Pix confirmado. Antes da ap
 [sefin-restrita]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/prod-res-manual-municipios-emissor-publico-api-snnfse-v1-2-20261123.pdf
 [adn-legado]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-municipios-api-adn-snnfse-v2.0-20251125.pdf
 [adn-restrita]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/prod-res-manual-municipios-apis-adn-snnfse-v2-1-20261123.pdf
-[adn-contribuinte]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-municipios-apis-adn-sistema-nacional-nfs-e-v1-1-20261103.pdf
+[adn-contribuinte]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-contribuintes-api-adn-snnfse-v1-2-20261209.pdf
+[sefin-municipios-producao]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-municipios-emissor-publico-api-adn-snnfs-e-v1-3-20261214.pdf
+[adn-municipios-producao]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-municipios-api-adn-snnfse-v3-0-20261214.pdf
+[emissor-web-novas-operacoes]: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/guia-emissor-publico-nacional-web-snnfse-ern-v1-5-20261209-1.pdf
 [consulta-publica]: https://www.nfse.gov.br/consultapublica
 [adesoes]: https://www.gov.br/nfse/pt-br/municipios/monitoramento-adesoes
 [planilha]: https://www.gov.br/nfse/pt-br/municipios/monitoramento-adesoes/municipios-aderentes-20261124.xlsx
