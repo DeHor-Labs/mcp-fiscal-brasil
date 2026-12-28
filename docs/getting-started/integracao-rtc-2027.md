@@ -51,9 +51,9 @@ O **IT 2026.004 v1.00** publica as tabelas `cClassTribIS` (inclui os códigos `C
 
 ## Importação de bens materiais
 
-A LC 214/2025 revoga PIS/COFINS-Importação a partir de **01/01/2027** (art. 542, XXIII, "a"). CBS e IBS na importação têm base de cálculo própria, definida no art. 69. O **Ato Conjunto RFB/CGIBS nº 19/2026**, publicado no site do CGIBS em 22/12/2026, inclui nessa base taxas cobradas até a liberação do bem, como a de Avaliação da Conformidade, a TFPC e as de inspeção agropecuária. O valor vai em campo próprio da DUIMP ou da DIR. [LC 214/2025][lc214] · [Ato nº 19][ato19]
+O comunicado da Receita Federal e do CGIBS de **24/12/2026**, após acordo judicial, mantém o recolhimento de PIS/COFINS-Importação até **28/02/2027**. A cobrança de CBS, IBS e Imposto Seletivo começa em **01/03/2027**. [Comunicado oficial, seção E][comunicado-dezembro] CBS e IBS na importação têm base de cálculo própria, definida no art. 69. O **Ato Conjunto RFB/CGIBS nº 19/2026**, publicado no site do CGIBS em 22/12/2026, inclui nessa base taxas cobradas até a liberação do bem, como a de Avaliação da Conformidade, a TFPC e as de inspeção agropecuária. O valor vai em campo próprio da DUIMP ou da DIR. [LC 214/2025][lc214] · [Ato nº 19][ato19]
 
-As ferramentas `calcular_tributos_importacao` e `consultar_aliquotas_importacao` valem para fatos geradores até **31/12/2026**. Elas ainda não calculam CBS, IBS nem Imposto Seletivo e trazem esse aviso na resposta.
+O simulador `calcular_tributos_importacao` cobre a cascata de PIS/COFINS-Importação até **28/02/2027**. Informe `data_fato_gerador` (AAAA-MM-DD) para validar a vigência. Sem a data, o cálculo pressupõe o regime anterior a março. Para datas a partir de **01/03/2027**, a ferramenta devolve apenas o aviso de limite. A consulta de alíquotas também informa o limite dos seus valores de referência.
 
 ## NFS-e Digi para plataformas e serviços digitais
 
@@ -114,3 +114,5 @@ O cronograma tem datas diferentes por documento, operação e perfil. Os portais
 [it-cbs]: https://dfe-portal.svrs.rs.gov.br/DFE/DownloadArquivoEstatico/?sistema=DFE&tipoArquivo=16&nomeArquivo=IT+2026.002+v.2.00+-+Tabela+de+Aliquotas+da+CBS.pdf#page=4
 [nt-162]: https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2025.002_v1.62_RTC_NF-e_IBS_CBS_IS_261223_1900.pdf#page=7
 [nt-011-v101]: https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2026.011_v1.01_Eventos_RTC_261223_1230.pdf
+
+[comunicado-dezembro]: https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs
