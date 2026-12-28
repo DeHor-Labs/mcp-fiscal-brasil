@@ -53,7 +53,7 @@ O **IT 2026.004 v1.00** publica as tabelas `cClassTribIS` (inclui os códigos `C
 
 O comunicado da Receita Federal e do CGIBS de **24/12/2026**, após acordo judicial, mantém o recolhimento de PIS/COFINS-Importação até **28/02/2027**. A cobrança de CBS, IBS e Imposto Seletivo começa em **01/03/2027**. [Comunicado oficial, seção E][comunicado-dezembro] CBS e IBS na importação têm base de cálculo própria, definida no art. 69. O **Ato Conjunto RFB/CGIBS nº 19/2026**, publicado no site do CGIBS em 22/12/2026, inclui nessa base taxas cobradas até a liberação do bem, como a de Avaliação da Conformidade, a TFPC e as de inspeção agropecuária. O valor vai em campo próprio da DUIMP ou da DIR. [LC 214/2025][lc214] · [Ato nº 19][ato19]
 
-O simulador `calcular_tributos_importacao` cobre a cascata de PIS/COFINS-Importação até **28/02/2027**. Informe `data_fato_gerador` (AAAA-MM-DD) para validar a vigência. Sem a data, o cálculo pressupõe o regime anterior a março. Para datas a partir de **01/03/2027**, a ferramenta devolve apenas o aviso de limite. A consulta de alíquotas também informa o limite dos seus valores de referência.
+O simulador `calcular_tributos_importacao` cobre a cascata de PIS/COFINS-Importação até **28/02/2027**. Informe `data_fato_gerador` (AAAA-MM-DD) para validar a vigência. Sem a data, o cálculo pressupõe o regime anterior a março. Para datas a partir de **01/03/2027**, a ferramenta retorna um erro de validação com o aviso de limite, sem resultado de cálculo. Trate esse erro na integração e encaminhe a operação para apuração no Siscomex. A consulta de alíquotas também informa o limite dos seus valores de referência.
 
 ## NFS-e Digi para plataformas e serviços digitais
 
