@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.7.0](https://github.com/DeHor-Labs/mcp-fiscal-brasil/compare/v0.6.0...v0.7.0) (2026-12-28)
+
+
+### Novas funcionalidades
+
+* lê o XML da NFS-e Via e da manifestação do adquirente ([#232](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/232)) ([76dee95](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/76dee95adcbbf8c2f836dc06306817715c4502f5))
+
+
+### Correções
+
+* corrige CBS e IBS de 2027 no simulador ([#236](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/236)) ([8206ef7](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/8206ef751086bc57c66e11c55bb50e33f501f1dc))
+
+
+### Documentação
+
+* atualiza marcos da RTC e alíquota da CBS para 2027 ([#235](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/235)) ([b6c26a8](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/b6c26a8ba7639f19333be7ec8663d86bbf3200fd))
+* explica a manifestação do adquirente na NFS-e Via ([#230](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/230)) ([8d7ec00](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/8d7ec003a2c55b88e5a8a7a229c372118887cf74))
+* informa os dados visíveis na leitura da NFS-e Via ([#233](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/233)) ([026ecd1](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/026ecd165e83ed4527ee87a6882f9109f52905d3))
+
 ## [0.6.0](https://github.com/DeHor-Labs/mcp-fiscal-brasil/compare/v0.5.1...v0.6.0) (2026-12-22)
 
 
