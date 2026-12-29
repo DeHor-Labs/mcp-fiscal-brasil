@@ -2,7 +2,8 @@
 
 ## Pré-requisitos
 
-- **Python 3.11+** (verifique com `python --version`)
+- **Python 3.11+** (verifique com `python --version`). A 0.6.0 encerra o suporte ao Python 3.10
+- **Certificado A1** apenas para as ferramentas que falam direto com a SEFAZ. Desde a 0.6.0, isso inclui `consultar_status_sefaz` (`NFE_CERTIFICADO_PATH` e `NFE_CERTIFICADO_SENHA`)
 - Conexao com internet (para consultar APIs publicas)
 
 ## Metodos suportados

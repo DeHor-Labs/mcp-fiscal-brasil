@@ -36,6 +36,8 @@
 
 ## Início rápido
 
+Vai integrar um ERP, uma plataforma de pagamentos ou um agente? Veja o [guia de integração para a Reforma Tributária em 2027](docs/getting-started/integracao-rtc-2027.md). O guia inclui o cronograma técnico do Imposto Seletivo na NF-e e na NFC-e e o leiaute preliminar da NFS-e Digi.
+
 ```bash
 uvx mcp-fiscal-brasil
 ```
@@ -80,6 +82,8 @@ Reinicie o Claude Desktop. As ferramentas fiscais aparecem automaticamente, sem 
 **mcp-brasil** (1.6k stars) e **brasil-data-mcp** cobrem dados públicos gerais - CEP, bancos, feriados, economia. Este projeto faz algo diferente: é uma vertical fiscal, com parsing offline de XML, validação XSD, tabelas de referência embutidas e suporte à Reforma 2026. Focos diferentes, públicos distintos.
 
 ---
+
+[Consulte as referências oficiais de emissão e recolhimento da Reforma Tributária](docs/modules/nfe.md).
 
 ## O que é
 
@@ -218,7 +222,7 @@ Funcionam 100% sem chaves de API. Instale e use imediatamente.
 | NFe | `validar_chave_nfe` | Valida dígito + extrai UF, CNPJ, data, número | Offline |
 | NFe | `consultar_nfe` | Consulta NFe completa pela chave de 44 dígitos | BrasilAPI (grátis) + cpfcnpj.com.br (premium, opt-in) |
 | NFe | `consultar_nfce` | NFC-e (modelo 65) pela chave de 44 dígitos; consulta completa exige token (pacote 102), senão tenta fontes públicas com dados parciais | cpfcnpj.com.br (pacote 102) + fontes públicas (parcial) |
-| NFe | `parse_nfe_xml` | Parseia XML bruto de NF-e/NFC-e e retorna dados estruturados | Offline |
+| NFe | `parse_nfe_xml` | Parseia XML de NF-e/NFC-e, incluindo o total com IBS/CBS/IS (`vNFTot`) quando informado | Offline |
 | NFe | `gerar_danfe` | Gera DANFE PDF (A4) a partir do XML de NF-e (mod 55) | Offline |
 | NFe | `validar_assinatura_nfe` | Valida assinatura XMLDSig e extrai dados do certificado | Offline |
 | NFe | `consultar_status_sefaz` | Status real do webservice SEFAZ por estado via NfeStatusServico4 (requer cert A1) | SEFAZ (mTLS) |
@@ -239,8 +243,12 @@ Retornam URLs e instruções - exigem ação manual nos portais governamentais.
 | Módulo | Ferramenta | O que retorna |
 |--------|-----------|--------------|
 | NFSe | `consultar_nfse` | URL do portal NFSe do município + sistema utilizado |
+| NFS-e Via | `parse_nfse_via_xml` | Lê o XML da nota de pedágio ou da manifestação do adquirente, com IBS e CBS. Não envia a manifestação. Disponível após a 0.6.0 |
+| NFS-e Nacional | `consultar_adesao_nfse` | Adesão ao ADN e ao Emissor Público Nacional conforme planilha oficial de 24/11/2026. [Cobertura da NT 009](docs/nfse-cobertura-nt009.md) |
 | Certidões | `consultar_certidao_federal` | URL do e-CAC para emissão de CND federal |
 | Certidões | `consultar_certidao_fgts` | URL do portal Caixa para consulta do CRF |
+
+**NFS-e Nacional e DANFSe.** A [NT 008 v1.03](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf/@@display-file/file), aprovada pelo [Ato Técnico Conjunto nº 15 (DOU de 11/12/2026)](https://abmes.org.br/arquivos/legislacoes/legislacoes-2026-12-11-2a7a410c.pdf#page=1), inclui campos do Simples Nacional no DANFSe Padrão e define o DANFSe Especial para os novos fatos geradores. A [revisão 1.03.01 de 15/12/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-20261215-v-1-03-01.pdf/@@display-file/file#page=20) corrige a fórmula impressa do Total de Ajustes (Deduções/Reduções) do ISSQN para somar `vAjusteBCISSQN` da DPS e `vCalcAjusteBCISSQN` da NFS-e. A nota informa que a API de geração do DANFSe está suspensa desde 03/08/2026. A ferramenta `consultar_nfse` orienta a consulta da NFS-e no portal correspondente. A aprovação do modelo impresso e a implantação do Emissor Web são marcos distintos. Confira o [cronograma da NT 009](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009) antes de depender do Emissor Web para os subitens 99.02 a 99.05.
 
 ---
 
@@ -333,6 +341,12 @@ Gerais (MG); as demais UFs exigem habilitação sob demanda e podem retornar o e
 
 Trate o token como segredo: use o gestor de segredos do seu provedor de deploy,
 nunca um `.env` versionado em produção.
+
+---
+
+### Importação de bens
+
+O simulador de importação usa PIS/Cofins-Importação até **28/02/2027**, conforme o comunicado de 24/12/2026. Informe `data_fato_gerador` para validar se a data está coberta. Consulte o [guia da transição](docs/getting-started/integracao-rtc-2027.md#importação-de-bens-materiais) para a regra a partir de março.
 
 ---
 
@@ -614,6 +628,7 @@ ReceitaWS       estaduais municipais Federal  local   local  governamentais
 - [x] **v0.3.x** - Tabelas fiscais offline (NCM/TIPI, CFOP, CST, CEST, ICMS interestadual) e indexadores BCB (Selic, IPCA, PTAX, correção monetária); ~36 tools MCP
 - [x] **v0.4.x** - Módulo NF-e completo (parse, DANFE, assinatura XMLDSig, distribuição mTLS, manifestação do destinatário) e simulador da Reforma Tributária IBS/CBS (LC 214/2025); ~42 tools MCP
 - [x] **v0.5.x** - Módulo de importação (II, IPI, PIS/COFINS-importação, ICMS grossed-up, AFRMM, Siscomex) por NCM; circuit breaker NFS-e; correções SPED e path injection; automação de release; 45 tools MCP
+- [x] **v0.6.0** - IBS e CBS de 2027 e 2028 na simulação, total da NF-e com IBS/CBS/IS (`vNFTot`), adesão municipal à NFS-e Nacional e status real da SEFAZ (exige certificado A1); Python 3.11 ou superior; 46 tools MCP
 - [ ] **v0.6.x** - NFC-e modelo 65 (DANFE cupom, autorizacao e cancelamento); NFS-e por provedor/municipio; validação XSD completa NF-e e SPED
 - [ ] **v0.7.x** - eSocial versionado (S-1.1); cache persistente entre sessões; LGPD audit trail
 - [ ] **v1.0.0** - Suíte fiscal com contratos de API estáveis, cobertura operacional ampliada e SLA de manutenção documentado

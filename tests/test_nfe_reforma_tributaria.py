@@ -374,3 +374,34 @@ XML_NFE_IBSCBS_PARCIAL = """
   </infNFe>
 </NFe>
 """
+
+
+@pytest.mark.parametrize(
+    ("modelo", "raiz"),
+    [
+        ("55", "<NFe>"),
+        ("65", '<NFe xmlns="http://www.portalfiscal.inf.br/nfe">'),
+    ],
+)
+@pytest.mark.asyncio
+async def test_mcp_expoe_total_com_tributos_da_reforma(modelo: str, raiz: str) -> None:
+    from mcp_fiscal_brasil.server import tool_parse_nfe_xml
+
+    xml = (
+        XML_NFE_COM_IBSCBS.replace("<NFe>", raiz)
+        .replace("<mod>55</mod>", f"<mod>{modelo}</mod>")
+        .replace("</total>", "<vNFTot>1194.50</vNFTot></total>")
+    )
+    resultado = await tool_parse_nfe_xml(xml)
+    assert resultado["modelo"] == modelo
+    assert resultado["totais"]["valor_nota"] == 1000.00
+    assert resultado["totais"]["valor_nota_com_tributos_reforma"] == 1194.50
+
+
+@pytest.mark.asyncio
+async def test_mcp_omite_total_rtc_quando_ausente() -> None:
+    from mcp_fiscal_brasil.server import tool_parse_nfe_xml
+
+    resultado = await tool_parse_nfe_xml(XML_NFE_COM_IBSCBS)
+    assert resultado["totais"]["valor_nota"] == 1000.00
+    assert "valor_nota_com_tributos_reforma" not in resultado["totais"]

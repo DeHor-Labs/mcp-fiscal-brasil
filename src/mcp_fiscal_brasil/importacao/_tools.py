@@ -6,11 +6,16 @@ Uso:
     register(app)
 """
 
+from datetime import date
 from typing import Any
 
 from fastmcp import FastMCP
 
-from .tools import calcular_tributos_importacao, consultar_aliquotas_importacao
+from .tools import (
+    AVISO_VIGENCIA_PIS_COFINS,
+    calcular_tributos_importacao,
+    consultar_aliquotas_importacao,
+)
 
 
 def register(app: FastMCP) -> None:
@@ -24,6 +29,7 @@ def register(app: FastMCP) -> None:
             "antes de usar calcular_tributos_importacao. "
             "Quando usar: antes de calcular tributos de importação, para verificar a alíquota IPI "
             "do produto e conhecer os defaults de PIS/COFINS aplicáveis. "
+            f"{AVISO_VIGENCIA_PIS_COFINS} "
             "IMPORTANTE: A alíquota II (Imposto de Importação / TEC) NÃO está disponível offline. "
             "Consulte www.mdic.gov.br e informe manualmente em calcular_tributos_importacao. "
             "Comportamento offline: lê do banco SQLite bundled (TIPI); não requer conexão. "
@@ -55,6 +61,9 @@ def register(app: FastMCP) -> None:
             "Purpose: estimar a carga tributária de importação (II, IPI, PIS/COFINS-importação, "
             "ICMS grossed-up, AFRMM e taxa Siscomex) para planejamento de custo de desembaraço. "
             "Quando usar: ao planejar uma importação e precisar estimar o custo total de tributos. "
+            f"{AVISO_VIGENCIA_PIS_COFINS} "
+            "Informe data_fato_gerador (AAAA-MM-DD) para validar a vigência. "
+            "Sem data, a estimativa pressupõe o período de PIS/COFINS-Importação. "
             "IMPORTANTE: A alíquota II (aliquota_ii) deve ser informada pelo usuário conforme a "
             "TEC vigente em www.mdic.gov.br. Não há fonte offline estruturada para a TEC. "
             "Cascata: VA -> II -> IPI (base=VA+II) -> PIS/COFINS-imp (base=VA) -> "
@@ -78,6 +87,7 @@ def register(app: FastMCP) -> None:
         aliquota_pis: float = 2.1,
         aliquota_cofins: float = 9.65,
         aliquota_ipi_override: float | None = None,
+        data_fato_gerador: date | None = None,
     ) -> dict[str, Any]:
         """Calcula tributos de importacao em cascata para um NCM (offline para IPI/ICMS).
 
@@ -104,6 +114,7 @@ def register(app: FastMCP) -> None:
             aliquota_pis: Aliquota do PIS-Importacao em % (padrao: 2,1%).
             aliquota_cofins: Aliquota do COFINS-Importacao em % (padrao: 9,65%).
             aliquota_ipi_override: Se informado, sobrescreve a aliquota IPI do banco NCM.
+            data_fato_gerador: Data fiscal da importacao (AAAA-MM-DD).
 
         Returns:
             dict com ncm, modal, valor_aduaneiro, breakdown (lista de tributos com base,
@@ -119,5 +130,6 @@ def register(app: FastMCP) -> None:
             aliquota_pis=aliquota_pis,
             aliquota_cofins=aliquota_cofins,
             aliquota_ipi_override=aliquota_ipi_override,
+            data_fato_gerador=data_fato_gerador,
         )
         return resultado.model_dump(mode="json", exclude_none=True)

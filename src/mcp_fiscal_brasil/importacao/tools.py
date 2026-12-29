@@ -26,11 +26,15 @@ benefícios fiscais estaduais específicos e alíquotas diferenciadas de PIS/COF
 (ex: produtos farmacêuticos, máquinas, veículos) estão fora do escopo do MVP.
 A alíquota II (TEC) não está disponível em fonte offline estruturada e deve ser
 informada pelo usuário.
+
+VIGÊNCIA: a cascata de PIS/COFINS-Importação cobre fatos geradores até 28/02/2027.
+CBS, IBS e Imposto Seletivo ainda não são calculados.
 """
 
 from __future__ import annotations
 
 import asyncio
+from datetime import date
 from typing import Any, Literal
 
 from mcp_fiscal_brasil._core import FiscalValidationError, get_logger
@@ -70,7 +74,18 @@ _UFS_VALIDAS: frozenset[str] = frozenset(ICMS_ALIQUOTA_INTERNA.keys())
 
 _MODAIS_VALIDOS: frozenset[str] = frozenset({"maritimo", "aereo", "terrestre", "postal"})
 
+# Comunicado RFB/CGIBS de 24/12/2026, seção E (Comércio Exterior).
+# https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs
+_INICIO_COBRANCA_CBS_IBS_IMPORTACAO = date(2027, 3, 1)
+AVISO_VIGENCIA_PIS_COFINS = (
+    "VIGÊNCIA: segundo o comunicado RFB/CGIBS de 24/12/2026, o recolhimento de "
+    "PIS/COFINS-Importação segue até 28/02/2027. A cobrança de CBS, IBS e Imposto "
+    "Seletivo começa em 01/03/2027. Este simulador cobre apenas a cascata anterior "
+    "a essa data e não calcula os novos tributos."
+)
+
 _DISCLAIMERS: list[str] = [
+    AVISO_VIGENCIA_PIS_COFINS,
     (
         "DISCLAIMER: Os valores calculados são estimativas para planejamento fiscal e NÃO "
         "substituem o cálculo oficial pelo SISCOMEX nem a conferência por despachante aduaneiro "
@@ -173,7 +188,7 @@ async def consultar_aliquotas_importacao(ncm: str) -> AliquotasImportacaoRespons
 
     dado_ncm = await asyncio.to_thread(_buscar_dados_ncm_sync, codigo)
 
-    avisos: list[str] = []
+    avisos: list[str] = [AVISO_VIGENCIA_PIS_COFINS]
     aliquota_ipi: float | None = None
     descricao_ncm: str | None = None
 
@@ -219,6 +234,7 @@ async def calcular_tributos_importacao(
     aliquota_pis: float = _DEFAULT_PIS_IMPORTACAO,
     aliquota_cofins: float = _DEFAULT_COFINS_IMPORTACAO,
     aliquota_ipi_override: float | None = None,
+    data_fato_gerador: date | None = None,
 ) -> TributosImportacaoResponse:
     """
     Calcula os tributos de importação em cascata para um produto classificado por NCM.
@@ -253,6 +269,8 @@ async def calcular_tributos_importacao(
         aliquota_ipi_override: Se informado, substitui a alíquota IPI do banco NCM.
                                Útil quando o NCM não está no banco ou para conferir
                                com a TIPI atualizada.
+        data_fato_gerador: Data fiscal da importação. Sem data, a estimativa pressupõe
+                           o período de vigência de PIS/COFINS-Importação.
 
     Returns:
         TributosImportacaoResponse com breakdown por tributo, total e custo total.
@@ -262,6 +280,13 @@ async def calcular_tributos_importacao(
                                alíquota negativa ou NCM não encontrado no banco.
     """
     # --- Validações de entrada ---
+    if data_fato_gerador is not None and data_fato_gerador >= _INICIO_COBRANCA_CBS_IBS_IMPORTACAO:
+        raise FiscalValidationError(
+            AVISO_VIGENCIA_PIS_COFINS,
+            field="data_fato_gerador",
+            value=data_fato_gerador.isoformat(),
+        )
+
     codigo = _validar_ncm_formato(ncm)
     uf = _validar_uf(uf_importador)
 

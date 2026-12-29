@@ -65,6 +65,7 @@ class TotaisNFe(BaseModel):
     valor_pis: float | None = None
     valor_cofins: float | None = None
     valor_nota: float | None = None
+    valor_nota_com_tributos_reforma: float | None = None
 
 
 class TotaisReformaNFe(BaseModel):

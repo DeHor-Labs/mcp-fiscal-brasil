@@ -15,7 +15,7 @@ mcp-fiscal-brasil --transport http --port 8000
 mcp-fiscal-brasil --transport sse
 ```
 
-## Ferramentas registradas (45)
+## Ferramentas registradas (47)
 
 | Categoria | Ferramentas |
 |-----------|-------------|
@@ -27,7 +27,7 @@ mcp-fiscal-brasil --transport sse
 | Tabelas fiscais offline | `consultar_ncm`, `consultar_cfop`, `validar_cst`, `consultar_cest`, `consultar_aliquota_icms` |
 | Importação | `consultar_aliquotas_importacao`, `calcular_tributos_importacao` |
 | Banco Central | `taxa_selic`, `ipca_periodo`, `ptax_data`, `calcular_correcao_monetaria` |
-| NFS-e, certidões e localidades | `consultar_nfse`, `consultar_certidao_federal`, `consultar_certidao_fgts`, `consultar_cep`, `consultar_municipios_ibge`, `consultar_estado_ibge` |
+| NFS-e, certidões e localidades | `consultar_nfse`, `consultar_adesao_nfse`, `parse_nfse_via_xml`, `consultar_certidao_federal`, `consultar_certidao_fgts`, `consultar_cep`, `consultar_municipios_ibge`, `consultar_estado_ibge` |
 
 ## Configuracao do cliente
 

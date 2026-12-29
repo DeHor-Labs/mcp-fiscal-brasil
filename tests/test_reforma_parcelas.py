@@ -16,13 +16,13 @@ async def test_transicao_mcp_sem_dupla_contagem() -> None:
     resposta = resultado.structured_content
     assert resposta is not None
     anos = {r["ano"]: r for r in resposta["resultados_por_ano"]}
-    for ano in (2027, 2028):
+    for ano, cbs, carga_nova, total in ((2027, 10.4, 10.5, 225000), (2028, 8.7, 8.8, 208000)):
         r = anos[ano]
         assert r["ibs_estadual_pct"] == r["ibs_municipal_pct"] == 0.05
         assert r["ibs_pct"] == 0.1
-        assert r["cbs_pct"] == 8.7
-        assert r["carga_regime_novo_pct"] == 8.8
-        assert r["carga_total_reais"] == 208000
+        assert r["cbs_pct"] == cbs
+        assert r["carga_regime_novo_pct"] == carga_nova
+        assert r["carga_total_reais"] == total
         assert "0,05%" in r["nota_ano"]
     assert anos[2026]["compensacao_assumida_pct"] == 1
     assert all(r["compensacao_assumida_pct"] == 0 for r in list(anos.values())[1:])
