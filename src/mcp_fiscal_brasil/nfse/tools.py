@@ -1,7 +1,10 @@
 """Ferramentas MCP para NFSe."""
 
+import csv
 import logging
 import unicodedata
+from functools import lru_cache
+from importlib.resources import files
 
 from mcp_fiscal_brasil.nfse.client import NFSeNacionalClient, NFSeNacionalUnavailableError
 from mcp_fiscal_brasil.shared.validators import validate_cnpj
@@ -39,6 +42,38 @@ def _normalizar_chave_municipio(municipio: str) -> str:
         char for char in unicodedata.normalize("NFKD", municipio) if not unicodedata.combining(char)
     )
     return " ".join(sem_acentos.upper().split())
+
+
+# Planilha pública vinculada no monitoramento oficial da Plataforma Nacional.
+_ADESOES_FONTE = (
+    "https://www.gov.br/nfse/pt-br/municipios/monitoramento-adesoes"
+    "/municipios-aderentes-20261124.xlsx"
+)
+
+
+@lru_cache(maxsize=1)
+def _carregar_adesoes_nfse() -> dict[tuple[str, str], dict[str, str]]:
+    arquivo = files("mcp_fiscal_brasil.nfse").joinpath("data", "municipios-20261124.csv")
+    with arquivo.open(encoding="utf-8") as dados:
+        return {
+            (linha["uf"], _normalizar_chave_municipio(linha["municipio"])): linha
+            for linha in csv.DictReader(dados)
+        }
+
+
+def consultar_adesao_nfse(municipio: str, uf: str) -> dict[str, str]:
+    """Consulta o registro municipal na planilha pública de adesão à NFS-e."""
+    nome = _normalizar_chave_municipio(_validar_municipio_nfse(municipio))
+    sigla = _validar_uf_nfse(uf)
+    registro = _carregar_adesoes_nfse().get((sigla, nome))
+    return {
+        "municipio": nome,
+        "uf": sigla,
+        "data_referencia": "2026-11-24",
+        "fonte": _ADESOES_FONTE,
+        "status": "encontrado_na_planilha" if registro else "nao_encontrado_na_planilha",
+        **(registro or {}),
+    }
 
 
 def _validar_cnpj_prestador(cnpj_prestador: str | None) -> str | None:

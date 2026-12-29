@@ -279,7 +279,11 @@ def parse_nfe_xml(xml_content: str | bytes, chave: str) -> NFeResponse:
 
     # Totais
     totais = None
-    if total is not None:
+    # NT 2025.002-RTC, campo W60: vNFTot pertence a total, fora de ICMSTot.
+    valor_nota_com_tributos_reforma = _safe_float(
+        _xpath_text_any(inf_nfe, "nfe:total/nfe:vNFTot/text()", "total/vNFTot/text()", ns)
+    )
+    if total is not None or valor_nota_com_tributos_reforma is not None:
         totais = TotaisNFe(
             valor_produtos=_safe_float(
                 _xpath_text_any(total, "nfe:vProd/text()", "vProd/text()", ns)
@@ -301,6 +305,7 @@ def parse_nfe_xml(xml_content: str | bytes, chave: str) -> NFeResponse:
                 _xpath_text_any(total, "nfe:vCOFINS/text()", "vCOFINS/text()", ns)
             ),
             valor_nota=_safe_float(_xpath_text_any(total, "nfe:vNF/text()", "vNF/text()", ns)),
+            valor_nota_com_tributos_reforma=valor_nota_com_tributos_reforma,
         )
 
     # Totais Reforma Tributária (NT 2025.002 - Grupo W03/IBSCBSTot) - opcionais

@@ -118,6 +118,7 @@ nav:
       - Instalacao: getting-started/install.md
       - Configuracao: getting-started/config.md
       - Primeiro uso: getting-started/quickstart.md
+      - Integração fiscal em 2027: getting-started/integracao-rtc-2027.md
       - Hospedagem: getting-started/deploy.md
   - Interfaces:
       - MCP Server: interfaces/mcp.md
@@ -130,6 +131,7 @@ nav:
       - CNPJ: modules/cnpj.md
       - CPF: modules/cpf.md
       - NFe: modules/nfe.md
+      - NFS-e Nacional e NT 009: nfse-cobertura-nt009.md
       - SPED: modules/sped.md
       - Simples Nacional: modules/simples.md
       - CNAE: modules/cnae.md

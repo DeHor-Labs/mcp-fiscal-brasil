@@ -19,7 +19,6 @@ inesperado sai com código 2.
 
 from __future__ import annotations
 
-import asyncio
 import json
 import sys
 from collections.abc import Coroutine
@@ -29,17 +28,6 @@ import typer
 from pydantic import BaseModel
 
 from . import __version__
-from ._core.errors import FiscalError
-from .agentic import (
-    analyze_cnpj_compliance,
-    compare_tax_regimes,
-    risk_score_supplier,
-)
-from .cep.client import CEPClient
-from .cnpj.tools import consultar_cnpj
-from .cpf.tools import validar_cpf_tool
-from .ibge.client import IBGEClient
-from .simples.client import SimplesClient
 
 app = typer.Typer(
     name="mcp-fiscal-brasil",
@@ -96,22 +84,19 @@ def _fail(exc: Exception, cnpj: str | None, code: int) -> NoReturn:
 
 def _run(coro: Coroutine[Any, Any, Any], *, cnpj: str | None = None) -> Any:
     """Executa uma coroutine do CLI convertendo erros em JSON (nunca traceback)."""
-    try:
-        return asyncio.run(coro)
-    except FiscalError as exc:
-        _fail(exc, cnpj, code=1)
-    except Exception as exc:  # CLI nunca deve vazar traceback
-        _fail(exc, cnpj, code=2)
+    import asyncio
+
+    return _call(lambda: asyncio.run(coro), cnpj=cnpj)
 
 
 def _call(func: Any, cnpj: str | None = None) -> Any:
     """Executa uma função síncrona do CLI convertendo erros em JSON (nunca traceback)."""
     try:
         return func()
-    except FiscalError as exc:
-        _fail(exc, cnpj, code=1)
-    except Exception as exc:  # CLI nunca deve vazar traceback
-        _fail(exc, cnpj, code=2)
+    except Exception as exc:
+        from ._core.errors import FiscalError
+
+        _fail(exc, cnpj, code=1 if isinstance(exc, FiscalError) else 2)
 
 
 @app.command()
@@ -126,6 +111,8 @@ def cnpj(
     as_json: bool = typer.Option(False, "--json", help="Saida em JSON puro"),
 ) -> None:
     """Consulta dados cadastrais de um CNPJ."""
+    from .cnpj.tools import consultar_cnpj
+
     resultado = _run(consultar_cnpj(número), cnpj=número)
     _print(resultado, as_json)
 
@@ -136,7 +123,9 @@ def cpf(
     as_json: bool = typer.Option(False, "--json", help="Saida em JSON puro"),
 ) -> None:
     """Valida CPF brasileiro (digito verificador, offline)."""
-    resultado = _run(validar_cpf_tool(número))
+    from .cpf import validate_cpf
+
+    resultado = _call(lambda: validate_cpf(número))
     _print(resultado, as_json)
 
 
@@ -146,6 +135,7 @@ def cep(
     as_json: bool = typer.Option(False, "--json", help="Saida em JSON puro"),
 ) -> None:
     """Consulta endereco pelo CEP."""
+    from .cep.client import CEPClient
 
     async def run() -> Any:
         client = CEPClient()
@@ -161,6 +151,7 @@ def simples(
     as_json: bool = typer.Option(False, "--json", help="Saida em JSON puro"),
 ) -> None:
     """Consulta situacao no Simples Nacional."""
+    from .simples.client import SimplesClient
 
     async def run() -> Any:
         client = SimplesClient()
@@ -176,6 +167,7 @@ def municipio(
     as_json: bool = typer.Option(False, "--json", help="Saida em JSON puro"),
 ) -> None:
     """Consulta dados de um municipio pelo código IBGE."""
+    from .ibge.client import IBGEClient
 
     async def run() -> Any:
         client = IBGEClient()
@@ -191,6 +183,8 @@ def compliance(
     as_json: bool = typer.Option(False, "--json", help="Saida em JSON puro"),
 ) -> None:
     """Analise consolidada de compliance fiscal (multiplas fontes)."""
+    from .agentic import analyze_cnpj_compliance
+
     resultado = _run(analyze_cnpj_compliance(cnpj), cnpj=cnpj)
     _print(resultado, as_json)
 
@@ -202,6 +196,8 @@ def supplier(
     as_json: bool = typer.Option(False, "--json", help="Saida em JSON puro"),
 ) -> None:
     """Score de risco para due diligence de fornecedor."""
+    from .agentic import risk_score_supplier
+
     resultado = _run(
         risk_score_supplier(cnpj, criterios_estritos=estrito),
         cnpj=cnpj,
@@ -217,6 +213,8 @@ def regimes(
     as_json: bool = typer.Option(False, "--json", help="Saida em JSON puro"),
 ) -> None:
     """Compara regimes tributarios (MEI/Simples/Lucro Presumido/Lucro Real)."""
+    from .agentic import compare_tax_regimes
+
     if setor not in ("comércio", "serviços", "indústria"):
         _fail(
             ValueError("setor deve ser comércio, serviços ou indústria"),

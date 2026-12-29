@@ -51,7 +51,8 @@ from .nfe.tools import (
     consultar_status_sefaz,
     validar_chave_nfe,
 )
-from .nfse.tools import consultar_nfse
+from .nfse.tools import consultar_adesao_nfse, consultar_nfse
+from .nfse.via import parse_nfse_via_xml
 from .shared.validators import normalizar_cnpj, validate_cnpj_qualquer
 from .simples.tools import consultar_simples_nacional
 from .sped.tools import analisar_sped, listar_registros_sped
@@ -611,6 +612,36 @@ async def tool_manifestar_nfe(
 
 
 @app.tool(
+    name="consultar_adesao_nfse",
+    description=(
+        "Consulta o convênio do município na planilha oficial da NFS-e Nacional de 24/11/2026. "
+        "Distingue adesão ao ADN e adesão ao Emissor Público Nacional. "
+        "Use o nome do município e a sigla da UF. O resultado é uma referência histórica."
+    ),
+    annotations={"readOnlyHint": True, "openWorldHint": False},
+)
+def tool_consultar_adesao_nfse(municipio: str, uf: str) -> dict[str, str]:
+    return consultar_adesao_nfse(municipio, uf)
+
+
+@app.tool(
+    name="parse_nfse_via_xml",
+    description=(
+        "Lê o XML de uma NFS-e Via (nota de pedágio) ou da manifestação do adquirente, offline. "
+        "Na nota, extrai praça, veículo, valores, ISSQN, IBS e CBS. Na manifestação, informa "
+        "aceite (203202) ou rejeição (203204) e o motivo. Confere o dígito da chave de 50 posições. "
+        "Não consulta o ADN, não valida a assinatura e não envia a manifestação. "
+        "O CPF no campo de documento do adquirente sai mascarado. O nome do adquirente e a placa do veículo "
+        "saem visíveis para o modelo que chamou a ferramenta. No nome e na justificativa, um CPF "
+        "escrito em formato incomum pode não ser ocultado."
+    ),
+    annotations={"readOnlyHint": True, "openWorldHint": False},
+)
+def tool_parse_nfse_via_xml(xml_content: str) -> dict[str, Any]:
+    return parse_nfse_via_xml(xml_content).model_dump(mode="json")
+
+
+@app.tool(
     name="consultar_nfse",
     description=(
         "Consulta dados de uma NFSe (Nota Fiscal de Serviço Eletrônica). "
@@ -966,7 +997,7 @@ async def tool_simular_transicao_reforma_tributaria(
 
     Projeta, ano a ano de 2026 a 2033, a carga tributaria estimada do regime antigo
     (PIS/COFINS + ICMS ou ISS) e do regime novo (CBS + IBS), conforme o cronograma de
-    transicao da LC 214/2025: teste em 2026, CBS plena em 2027-2028, reducao gradual
+    transicao da LC 214/2025: teste em 2026, IBS de 0,10% e redução de 0,10 p.p. na CBS em 2027-2028, redução gradual
     de ICMS/ISS de 2029 a 2032 e extincao total em 2033.
 
     Args:

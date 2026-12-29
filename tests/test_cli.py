@@ -63,7 +63,7 @@ def test_cli_regimes_json_output() -> None:
 
 
 def test_cli_compliance_via_mock() -> None:
-    with patch("mcp_fiscal_brasil.cli.analyze_cnpj_compliance") as mock:
+    with patch("mcp_fiscal_brasil.agentic.analyze_cnpj_compliance") as mock:
         mock.return_value = ComplianceReport(
             cnpj="12345678000190",
             razao_social="EMPRESA TESTE",
@@ -78,7 +78,7 @@ def test_cli_compliance_via_mock() -> None:
         mock.side_effect = None
         mock_async = AsyncMock(return_value=mock.return_value)
 
-        with patch("mcp_fiscal_brasil.cli.analyze_cnpj_compliance", mock_async):
+        with patch("mcp_fiscal_brasil.agentic.analyze_cnpj_compliance", mock_async):
             result = runner.invoke(app, ["compliance", "12345678000190", "--json"])
 
     assert result.exit_code == 0
@@ -151,7 +151,7 @@ def test_cli_simples_sucesso_json() -> None:
     mock_client.get_simples_status.return_value = SimplesStatus(
         cnpj="33000167000101", simples_nacional=False, mei=False
     )
-    with patch("mcp_fiscal_brasil.cli.SimplesClient", return_value=mock_client):
+    with patch("mcp_fiscal_brasil.simples.client.SimplesClient", return_value=mock_client):
         result = runner.invoke(app, ["simples", "33000167000101", "--json"])
     assert result.exit_code == 0
     data = json.loads(result.stdout)
@@ -163,7 +163,7 @@ def test_cli_simples_erro_inesperado_vira_json_codigo_2() -> None:
     """Erro que nao e FiscalError: JSON estruturado, sem traceback, codigo 2."""
     mock_client = AsyncMock()
     mock_client.get_simples_status.side_effect = RuntimeError("boom")
-    with patch("mcp_fiscal_brasil.cli.SimplesClient", return_value=mock_client):
+    with patch("mcp_fiscal_brasil.simples.client.SimplesClient", return_value=mock_client):
         result = runner.invoke(app, ["simples", "33000167000101", "--json"])
     assert result.exit_code == 2
     assert "Traceback" not in result.output
@@ -178,7 +178,7 @@ def test_cli_simples_erro_inesperado_vira_json_codigo_2() -> None:
 
 def test_cli_compliance_erro_inesperado_vira_json_codigo_2() -> None:
     mock_async = AsyncMock(side_effect=RuntimeError("todas as fontes falharam"))
-    with patch("mcp_fiscal_brasil.cli.analyze_cnpj_compliance", mock_async):
+    with patch("mcp_fiscal_brasil.agentic.analyze_cnpj_compliance", mock_async):
         result = runner.invoke(app, ["compliance", "12345678000190", "--json"])
     assert result.exit_code == 2
     assert "Traceback" not in result.output
