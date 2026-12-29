@@ -30,7 +30,8 @@ Exemplo numérico de referência (validado - valores pós-correção fiscal):
 import math
 
 import pytest
-from fastmcp import FastMCP
+from fastmcp import Client, FastMCP
+from fastmcp.exceptions import ToolError
 
 from mcp_fiscal_brasil._core import FiscalValidationError
 from mcp_fiscal_brasil.importacao import register
@@ -517,9 +518,9 @@ class TestCalcularTributosImportacao:
 
 
 class TestVigenciaReforma2027:
-    """A partir de 01/01/2027 a CBS e o IBS substituem PIS/COFINS-Importação (LC 214/2025)."""
+    """A transição foi prorrogada pelo comunicado conjunto de 24/12/2026."""
 
-    async def test_calculo_avisa_que_nao_vale_para_2027(self) -> None:
+    async def test_calculo_avisa_limite_da_transicao(self) -> None:
         resp = await calcular_tributos_importacao(
             ncm=_NCM_CERVEJA,
             valor_aduaneiro=_VA,
@@ -528,22 +529,61 @@ class TestVigenciaReforma2027:
         )
 
         aviso = " ".join(resp.disclaimers)
-        assert "31/12/2026" in aviso
-        assert "LC 214/2025" in aviso
+        assert "28/02/2027" in aviso
+        assert "24/12/2026" in aviso
         assert "CBS" in aviso and "IBS" in aviso
 
-    async def test_consulta_avisa_que_defaults_valem_ate_2026(self) -> None:
+    async def test_consulta_avisa_limite_da_transicao(self) -> None:
         resp = await consultar_aliquotas_importacao(_NCM_CERVEJA)
 
         aviso = " ".join(resp.avisos)
-        assert "31/12/2026" in aviso
-        assert "LC 214/2025" in aviso
+        assert "28/02/2027" in aviso
+        assert "24/12/2026" in aviso
 
     async def test_consulta_de_ncm_inexistente_mantem_os_dois_avisos(self) -> None:
         resp = await consultar_aliquotas_importacao(_NCM_INEXISTENTE)
 
         assert any("não encontrado" in aviso for aviso in resp.avisos)
-        assert any("31/12/2026" in aviso for aviso in resp.avisos)
+        assert any("28/02/2027" in aviso for aviso in resp.avisos)
+
+    @pytest.mark.parametrize("data", ["2026-12-31", "2027-01-01", "2027-02-28"])
+    async def test_mcp_calcula_pis_cofins_ate_o_fim_da_transicao(self, data: str) -> None:
+        app = FastMCP("teste-vigencia")
+        register(app)
+
+        async with Client(app) as client:
+            result = await client.call_tool(
+                "calcular_tributos_importacao",
+                {
+                    "ncm": _NCM_CERVEJA,
+                    "valor_aduaneiro": _VA,
+                    "uf_importador": _UF_SP,
+                    "aliquota_ii": _ALIQ_II,
+                    "data_fato_gerador": data,
+                },
+            )
+
+        tributos = {item["nome"]: item["valor"] for item in result.data["breakdown"]}
+        assert tributos["PIS-Importação"] == 210.0
+        assert tributos["COFINS-Importação"] == 965.0
+        assert tributos.keys().isdisjoint({"CBS", "IBS", "IS"})
+
+    async def test_mcp_recusa_calculo_fora_da_vigencia(self) -> None:
+        app = FastMCP("teste-vigencia")
+        register(app)
+
+        async with Client(app) as client:
+            with pytest.raises(ToolError, match="01/03/2027"):
+                await client.call_tool(
+                    "calcular_tributos_importacao",
+                    {
+                        "ncm": _NCM_CERVEJA,
+                        "valor_aduaneiro": _VA,
+                        "uf_importador": _UF_SP,
+                        "aliquota_ii": _ALIQ_II,
+                        "data_fato_gerador": "2027-03-01",
+                    },
+                )
 
     async def test_descricoes_mcp_informam_a_vigencia(self) -> None:
         app = FastMCP("teste-vigencia")
@@ -552,7 +592,7 @@ class TestVigenciaReforma2027:
         for nome in ("consultar_aliquotas_importacao", "calcular_tributos_importacao"):
             tool = await app.get_tool(nome)
             assert tool is not None
-            assert "31/12/2026" in (tool.description or "")
+            assert "28/02/2027" in (tool.description or "")
 
 
 class TestRegisterImportacao:
