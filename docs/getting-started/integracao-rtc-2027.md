@@ -19,7 +19,7 @@ A resposta traz uma projeção de 2026 a 2033 e as premissas e limitações do c
 
 Para 2027, a Resolução nº 61/2026 do Senado fixou a referência da CBS em **10,5%**. O IT 2026.002 v2.00 indica **10,4%** para a alíquota padrão da CBS após a redução de 0,10 ponto percentual do art. 347 da LC 214/2025, ressalvados os combustíveis do regime específico. O IBS padrão do biênio tem 0,05% estadual e 0,05% municipal (art. 344). A resolução fixa a referência apenas para 2027. Na versão 0.7.0, o simulador usa **10,5% de CBS e IBS combinados** no cenário padrão de 2027. [Resolução nº 61/2026][res61] · [IT 2026.002 v2.00][it-cbs] · [LC 214/2025][lc214]
 
-Segundo o [comunicado conjunto da Receita Federal e do CGIBS de 24/12/2026](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs), o destaque de CBS e IBS nos documentos fiscais segue em caráter de teste até **28/02/2027**, sem recolhimento desses tributos no período. A incidência e a cobrança começam em **01/03/2027**, e o cronograma de obrigatoriedade dos documentos fiscais foi mantido. A projeção anual do simulador usa alíquotas de referência. Para apurar por competência, confira a data e o regime aplicável à operação.
+Segundo o [comunicado conjunto da Receita Federal e do CGIBS de 24/12/2026](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs), o destaque de CBS e IBS nos documentos fiscais segue em caráter de teste até **28/02/2027**, sem recolhimento desses tributos no período. A incidência e a cobrança começam em **01/03/2027**, e o cronograma de obrigatoriedade dos documentos fiscais foi mantido. No cenário padrão, a projeção de 2027 aplica os 10,5% ao faturamento do ano inteiro, incluindo janeiro e fevereiro. O resultado serve para comparar cenários anuais. Para apurar quanto recolher em cada mês, confira a data e o regime da operação.
 
 ## Escolha o fluxo de entrada
 
@@ -53,9 +53,9 @@ O **IT 2026.004 v1.00** publica as tabelas `cClassTribIS` (inclui os códigos `C
 
 ## Importação de bens materiais
 
-A LC 214/2025 revoga PIS/COFINS-Importação a partir de **01/01/2027** (art. 542, XXIII, "a"). CBS e IBS na importação têm base de cálculo própria, definida no art. 69. O **Ato Conjunto RFB/CGIBS nº 19/2026**, publicado no site do CGIBS em 22/12/2026, inclui nessa base taxas cobradas até a liberação do bem, como a de Avaliação da Conformidade, a TFPC e as de inspeção agropecuária. O valor vai em campo próprio da DUIMP ou da DIR. [LC 214/2025][lc214] · [Ato nº 19][ato19]
+O comunicado da Receita Federal e do CGIBS de **24/12/2026**, após acordo judicial, mantém o recolhimento de PIS/COFINS-Importação até **28/02/2027**. A cobrança de CBS, IBS e Imposto Seletivo começa em **01/03/2027**. [Comunicado oficial, seção E][comunicado-dezembro] CBS e IBS na importação têm base de cálculo própria, definida no art. 69. O **Ato Conjunto RFB/CGIBS nº 19/2026**, publicado no site do CGIBS em 22/12/2026, inclui nessa base taxas cobradas até a liberação do bem, como a de Avaliação da Conformidade, a TFPC e as de inspeção agropecuária. O valor vai em campo próprio da DUIMP ou da DIR. [LC 214/2025][lc214] · [Ato nº 19][ato19]
 
-As ferramentas `calcular_tributos_importacao` e `consultar_aliquotas_importacao` valem para fatos geradores até **31/12/2026**. Elas ainda não calculam CBS, IBS nem Imposto Seletivo e trazem esse aviso na resposta.
+O simulador `calcular_tributos_importacao` cobre a cascata de PIS/COFINS-Importação até **28/02/2027**. Informe `data_fato_gerador` (AAAA-MM-DD) para validar a vigência. Sem a data, o cálculo pressupõe o regime anterior a março. Para datas a partir de **01/03/2027**, a ferramenta retorna um erro de validação com o aviso de limite, sem resultado de cálculo. Trate esse erro na integração e encaminhe a operação para apuração no Siscomex. A consulta de alíquotas também informa o limite dos seus valores de referência.
 
 ## NFS-e Digi para plataformas e serviços digitais
 
@@ -116,3 +116,5 @@ O cronograma tem datas diferentes por documento, operação e perfil. Os portais
 [it-cbs]: https://dfe-portal.svrs.rs.gov.br/DFE/DownloadArquivoEstatico/?sistema=DFE&tipoArquivo=16&nomeArquivo=IT+2026.002+v.2.00+-+Tabela+de+Aliquotas+da+CBS.pdf#page=4
 [nt-162]: https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2025.002_v1.62_RTC_NF-e_IBS_CBS_IS_261223_1900.pdf#page=7
 [nt-011-v101]: https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2026.011_v1.01_Eventos_RTC_261223_1230.pdf
+
+[comunicado-dezembro]: https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs

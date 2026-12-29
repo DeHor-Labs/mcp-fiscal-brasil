@@ -342,6 +342,12 @@ nunca um `.env` versionado em produção.
 
 ---
 
+### Importação de bens
+
+O simulador de importação usa PIS/Cofins-Importação até **28/02/2027**, conforme o comunicado de 24/12/2026. Informe `data_fato_gerador` para validar se a data está coberta. Consulte o [guia da transição](docs/getting-started/integracao-rtc-2027.md#importação-de-bens-materiais) para a regra a partir de março.
+
+---
+
 ### 🧪 Ferramentas Experimentais
 
 Requerem APIs pagas ou têm cobertura limitada.
