@@ -26,7 +26,7 @@ from mcp_fiscal_brasil.server import app
         (450_000, "serviços", 126000, "III", 9.58, 43110),
     ],
 )
-def test_das(receita, setor, folha, anexo, aliquota, das):
+def test_das(receita: int, setor: str, folha: float, anexo: str, aliquota: float, das: int) -> None:
     r = compare_tax_regimes(receita, setor, folha)
     s = next(o for o in r.opcoes if o.regime == "simples_nacional")
     assert s.imposto_anual_estimado == das
@@ -38,14 +38,14 @@ def test_das(receita, setor, folha, anexo, aliquota, das):
 
 
 @pytest.mark.parametrize("folha", [0, 1_260_000])
-def test_anexo_iv_independe_da_folha(folha):
+def test_anexo_iv_independe_da_folha(folha: int) -> None:
     r = compare_tax_regimes(4500000, "serviços", folha, anexo_servicos="IV")
     assert r.simples.anexo == "IV"
     assert r.simples.das_anual == 657000
     assert "CPP" in r.observacoes
 
 
-def test_exportacao_integral_e_margem():
+def test_exportacao_integral_e_margem() -> None:
     r = compare_tax_regimes(450000, "serviços", exportacao_servicos=True, margem_lucro_real=60)
     op = {o.regime: o.imposto_anual_estimado for o in r.opcoes}
     assert op["simples_nacional"] == 48928.73  # 77850 x (1 - 19% - 18,15%)
@@ -55,7 +55,7 @@ def test_exportacao_integral_e_margem():
     assert r.simples.reducao_exportacao == 28921.27
 
 
-def test_fator_r_separa_custo_pessoal_do_das():
+def test_fator_r_separa_custo_pessoal_do_das() -> None:
     r = compare_tax_regimes(450000, "serviços", estimar_custo_fator_r=True)
     assert r.simples.das_anual == 77850
     assert r.fator_r.pro_labore_mensal == 10500
@@ -66,7 +66,7 @@ def test_fator_r_separa_custo_pessoal_do_das():
 
 
 @pytest.mark.parametrize("iss", [0, 2, 5])
-def test_iss(iss):
+def test_iss(iss: int) -> None:
     r = compare_tax_regimes(450000, "serviços", aliquota_iss=iss)
     op = {o.regime: o.imposto_anual_estimado for o in r.opcoes}
     assert op["lucro_presumido"] == 50985 + 4500 * iss
@@ -83,12 +83,12 @@ def test_iss(iss):
         {"anexo_servicos": "IV", "estimar_custo_fator_r": True},
     ],
 )
-def test_argumentos_invalidos(params):
+def test_argumentos_invalidos(params: dict[str, float | str | bool]) -> None:
     with pytest.raises(ValueError):
         compare_tax_regimes(**({"setor": "serviços", "faturamento_anual": 500000} | params))
 
 
-def test_cli_e_api():
+def test_cli_e_api() -> None:
     args = [
         "regimes",
         "--faturamento",
@@ -116,7 +116,7 @@ def test_cli_e_api():
 
 
 @pytest.mark.asyncio
-async def test_regimes_mcp():
+async def test_regimes_mcp() -> None:
     args = {
         "faturamento_anual": 450000,
         "setor": "serviços",
@@ -137,13 +137,13 @@ def test_exportacao_com_iss_limitado(anexo: Literal["III", "IV"], federal: int) 
     assert r.simples.das_anual == round((das - 180_000) * (1 - federal / 10000), 2)
 
 
-def test_majora_presuncao_apenas_no_excedente():
+def test_majora_presuncao_apenas_no_excedente() -> None:
     r = compare_tax_regimes(6000000, "serviços", exportacao_servicos=True)
     presumido = next(o for o in r.opcoes if o.regime == "lucro_presumido")
     assert presumido.imposto_anual_estimado == 638960
 
 
-def test_margem_zero_na_exportacao():
+def test_margem_zero_na_exportacao() -> None:
     r = compare_tax_regimes(450000, "serviços", exportacao_servicos=True, margem_lucro_real=0)
     assert r.melhor_opcao == "lucro_real"
     assert r.opcoes[0].imposto_anual_estimado == 0
