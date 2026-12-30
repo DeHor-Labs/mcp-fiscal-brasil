@@ -691,7 +691,12 @@ CFOP_TABLE: dict[str, tuple[str, str, str]] = {
         "estadual",
     ),
     "5109": ("Venda de produção do estabelecimento destinada à ZFM ou ALC", "saida", "estadual"),
-    "5110": ("Venda de produção do estabelecimento destinada a exportação", "saida", "estadual"),
+    "5110": (
+        "Venda de mercadoria adquirida ou recebida de terceiros, destinada à Zona Franca "
+        "de Manaus ou Áreas de Livre Comércio",
+        "saida",
+        "estadual",
+    ),
     "5111": (
         "Venda de produção do estabelecimento remetida anteriormente em consignação mercantil",
         "saida",
@@ -1165,12 +1170,12 @@ CFOP_TABLE: dict[str, tuple[str, str, str]] = {
         "interestadual",
     ),
     "6107": (
-        "Venda de produção do estabelecimento destinada à Zona Franca de Manaus",
+        "Venda de produção do estabelecimento, destinada a não contribuinte",
         "saida",
         "interestadual",
     ),
     "6108": (
-        "Venda de produção do estabelecimento destinada a exportação",
+        "Venda de mercadoria adquirida ou recebida de terceiros, destinada a não contribuinte",
         "saida",
         "interestadual",
     ),
@@ -1180,7 +1185,8 @@ CFOP_TABLE: dict[str, tuple[str, str, str]] = {
         "interestadual",
     ),
     "6110": (
-        "Venda de produção do estabelecimento destinada a exportação",
+        "Venda de mercadoria adquirida ou recebida de terceiros, destinada à Zona Franca "
+        "de Manaus ou Áreas de Livre Comércio",
         "saida",
         "interestadual",
     ),
