@@ -1,12 +1,39 @@
-import asyncio
-
 from mcp_fiscal_brasil._core import get_logger
 from mcp_fiscal_brasil.cnpj.client import CNPJClient
+from mcp_fiscal_brasil.cnpj.schemas import CNPJResponse
 from mcp_fiscal_brasil.simples.client import SimplesClient
 
 from .schemas import EmpresaInfo
 
 logger = get_logger(__name__)
+
+
+async def indicadores_regime(
+    empresa: CNPJResponse, cliente: SimplesClient
+) -> tuple[bool | None, bool | None, str | None]:
+    """Retorna Simples, MEI e a fonte complementar que respondeu com sucesso."""
+    simples, mei = empresa.simples_nacional, empresa.mei
+    if empresa.origem == "BrasilAPI" or (simples is not None and mei is not None):
+        return simples, mei, None
+    try:
+        status = await cliente.get_simples_status(empresa.cnpj)
+    except Exception as exc:
+        logger.warning(
+            "empresa_simples_fetch_failed", cnpj_prefixo=empresa.cnpj[:8], error=type(exc).__name__
+        )
+        return simples, mei, None
+    if not status.consulta_bem_sucedida or (
+        not status.fonte_confirmada
+        and status.simples_nacional is not None
+        and status.mei is not None
+    ):
+        # Respostas legadas de 404 continham dois falsos sem confirmação.
+        return simples, mei, None
+    return (
+        simples if simples is not None else status.simples_nacional,
+        mei if mei is not None else status.mei,
+        "BrasilAPI",
+    )
 
 
 class EmpresaClient:
@@ -18,26 +45,10 @@ class EmpresaClient:
 
     async def get_empresa(self, cnpj: str) -> EmpresaInfo:
         """Busca dados enriquecidos da empresa cruzando CNPJ e Simples."""
-        logger.info("empresa_info_started", cnpj=cnpj)
+        logger.info("empresa_info_started", cnpj_prefixo=cnpj[:8])
 
-        cnpj_data_task = self.cnpj_client.consultar(cnpj)
-        simples_data_task = self.simples_client.get_simples_status(cnpj)
-
-        # Executa as chamadas em paralelo
-        results = await asyncio.gather(cnpj_data_task, simples_data_task, return_exceptions=True)
-        cnpj_data, simples_data = results[0], results[1]
-
-        if isinstance(cnpj_data, BaseException):
-            # CNPJ é o dado primário, se falhar, propagamos o erro
-            raise cnpj_data
-
-        simples_nacional = False
-        mei = False
-        if not isinstance(simples_data, BaseException):
-            simples_nacional = simples_data.simples_nacional
-            mei = simples_data.mei
-        else:
-            logger.warning("empresa_simples_fetch_failed", cnpj=cnpj, error=str(simples_data))
+        cnpj_data = await self.cnpj_client.consultar(cnpj)
+        simples_nacional, mei, _ = await indicadores_regime(cnpj_data, self.simples_client)
 
         return EmpresaInfo(
             cnpj=cnpj_data.cnpj,

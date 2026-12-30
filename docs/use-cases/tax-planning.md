@@ -27,6 +27,7 @@ def comparar(cenario: dict) -> dict[str, object]:
     return {
         "melhor_opcao": plano.melhor_opcao,
         "economia_anual_vs_pior": plano.economia_anual_vs_pior,
+        "observacoes": plano.observacoes,
         "resumo": [
             {
                 "regime": item.regime,

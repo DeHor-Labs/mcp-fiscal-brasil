@@ -21,6 +21,9 @@ class InfoAberturaSPED(BaseModel):
     codigo_versao_leiaute: str | None = None
     tipo_escrituracao: str | None = None
     indicador_situacao: str | None = None
+    num_rec_anterior: str | None = None
+    ind_nat_pj: str | None = None
+    im: str | None = None
     num_rec_scp: str | None = None
     nome_empresarial: str | None = None
     cnpj: str | None = None

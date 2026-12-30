@@ -137,6 +137,12 @@ XML_NFE_SEM_IBSCBS = """
 
 
 class TestNFeIBSCBS:
+    @pytest.mark.parametrize("texto,esperado", [("  ", 9.0), (" 0 ", 0.0)])
+    def test_ibs_uf_respeita_zero_e_ignora_espacos(self, texto, esperado):
+        xml = XML_NFE_COM_IBSCBS.replace("<IBSUF>", f"<IBSUF><pIBSUF>{texto}</pIBSUF>")
+        resp = parse_nfe_xml(xml, "35240112345678000195550010000001231000000012")
+        assert resp.itens[0].aliquota_ibs_uf == esperado
+
     def test_parse_item_com_ibscbs_extrai_ibs_uf(self) -> None:
         resp = parse_nfe_xml(XML_NFE_COM_IBSCBS, "35240112345678000195550010000001231000000012")
         assert len(resp.itens) == 1

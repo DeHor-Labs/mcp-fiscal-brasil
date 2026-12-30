@@ -43,16 +43,13 @@ async def test_get_simples_status_success_brasilapi_format(client, cnpj_digits):
 
 
 @pytest.mark.asyncio
-async def test_get_simples_status_404_nao_optante_nao_e_erro(client, cnpj_digits):
-    """BrasilAPI responde 404 (HTML, sem JSON) pra CNPJ valido sem opcao pelo
-    Simples/MEI. Isso e um resultado negativo legitimo, nao uma falha, mas
-    fonte_confirmada fica False porque o 404 nao distingue esse caso de uma
-    fonte indisponivel."""
+async def test_get_simples_status_404_nao_confirma_regime(client, cnpj_digits):
+    """A falta de cadastro não equivale a uma empresa não optante."""
     with patch("mcp_fiscal_brasil._core.http.HTTPClient.get") as mock_get:
         mock_get.side_effect = FiscalHTTPError("Recurso não encontrado", 404, "http://test")
         result = await client.get_simples_status(cnpj_digits)
-        assert result.simples_nacional is False
-        assert result.mei is False
+        assert result.simples_nacional is None
+        assert result.mei is None
         assert result.cnpj == cnpj_digits
         assert result.fonte_confirmada is False
 
@@ -108,3 +105,45 @@ async def test_get_simples_status_valida_offline_sem_chamar_api(client, cnpj_inv
         with pytest.raises(FiscalNotFoundError):
             await client.get_simples_status(cnpj_invalido)
         mock_http_client.assert_not_called()
+
+
+async def test_brasilapi_campos_oficiais_e_datas(client, cnpj_digits):
+    with patch("mcp_fiscal_brasil._core.http.HTTPClient.get") as get:
+        get.return_value = {
+            "opcao_pelo_simples": True,
+            "opcao_pelo_mei": False,
+            "data_opcao_pelo_simples": "2020-01-01",
+            "data_exclusao_do_simples": "2021-01-01",
+            "data_opcao_pelo_mei": "2019-01-01",
+            "data_exclusao_do_mei": "2019-12-31",
+        }
+        status = await client.get_simples_status(cnpj_digits)
+        get.assert_awaited_once_with(f"/cnpj/v1/{cnpj_digits}")
+    assert status.simples_nacional is True and status.mei is False
+    assert status.data_opcao.isoformat() == "2020-01-01"
+    assert status.data_exclusao.isoformat() == "2021-01-01"
+    assert status.data_opcao_mei.isoformat() == "2019-01-01"
+    assert status.data_exclusao_mei.isoformat() == "2019-12-31"
+
+
+async def test_simples_confirmado_mei_desconhecido(client, cnpj_digits):
+    with patch("mcp_fiscal_brasil._core.http.HTTPClient.get") as get:
+        get.return_value = {"opcao_pelo_simples": True, "opcao_pelo_mei": None, "mei": False}
+        status = await client.get_simples_status(cnpj_digits)
+    assert status.simples_nacional is True and status.mei is None
+    assert status.fonte_confirmada is False
+
+
+@pytest.mark.parametrize("tool", ["consultar_simples_nacional", "consultar_status_mei"])
+async def test_mcp_nao_oculta_opcao_desconhecida(tool):
+    from fastmcp import Client
+
+    from mcp_fiscal_brasil.server import app
+
+    with patch("mcp_fiscal_brasil._core.http.HTTPClient.get") as get:
+        get.return_value = {"opcao_pelo_simples": False, "opcao_pelo_mei": None}
+        async with Client(app) as client:
+            result = await client.call_tool(tool, {"cnpj": "11222333000181"})
+        get.assert_awaited_once_with("/cnpj/v1/11222333000181")
+    assert result.structured_content["simples_nacional"] is False
+    assert result.structured_content["mei"] is None

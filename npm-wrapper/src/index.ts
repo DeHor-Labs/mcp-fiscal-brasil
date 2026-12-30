@@ -35,7 +35,7 @@ export interface RegimesComparison {
   cenario_faturamento_anual: number;
   cenario_setor: string;
   melhor_opcao: string;
-  economia_anual_vs_pior: number;
+  economia_anual_vs_pior?: number;
   opcoes: Array<Record<string, unknown>>;
   observacoes: string;
 }
@@ -145,6 +145,7 @@ export async function compareRegimes(params: {
     String(params.faturamento),
     "--setor",
     normalizeSetorForCli(params.setor),
+    "--aceitar-indeterminado",
   ];
   if (params.folha !== undefined) {
     args.push("--folha", String(params.folha));

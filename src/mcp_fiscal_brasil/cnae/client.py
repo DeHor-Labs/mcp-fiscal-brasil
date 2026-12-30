@@ -1,3 +1,4 @@
+import unicodedata
 from typing import Any
 
 from mcp_fiscal_brasil._core import FiscalNotFoundError, HTTPClient, get_logger, settings
@@ -6,6 +7,22 @@ from mcp_fiscal_brasil._core.errors import FiscalHTTPError
 from .schemas import CNAEActivity, CNAEClass
 
 logger = get_logger(__name__)
+
+
+def _normalizar(texto: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFD", texto.casefold()) if not unicodedata.combining(c)
+    )
+
+
+def _atividade(item: dict[str, Any]) -> CNAEActivity:
+    codigo = str(item.get("id") or "").strip()
+    descricao = item.get("descricao") or item.get("descrição")
+    if not codigo or not isinstance(descricao, str) or not descricao.strip():
+        raise FiscalHTTPError(
+            "Subclasse CNAE sem código ou descrição no IBGE", 502, settings.ibge_cnae_base_url
+        )
+    return CNAEActivity(código=codigo, descrição=descricao.strip())
 
 
 def _cnae_class_from_item(item: dict[str, Any]) -> CNAEClass:
@@ -43,14 +60,11 @@ class CNAEClient:
     async def get_activities(self, search: str | None = None) -> list[CNAEActivity]:
         """Consulta subclasses (atividades) do CNAE."""
         logger.info("cnae_get_activities_started", search=search)
-        params = {}
-        if search:
-            params["busca"] = search
-
-        # /subclasses (sem codigo) retorna lista
+        # O endpoint devolve o catálogo inteiro mesmo quando recebe "busca".
+        termo = _normalizar(search.strip()) if search else ""
         async with self._http_client() as client:
             try:
-                data = await client.get_list("/subclasses", params=params)
+                data = await client.get_list("/subclasses")
             except FiscalHTTPError as exc:
                 if exc.status_code == 404:
                     raise FiscalNotFoundError(
@@ -58,10 +72,20 @@ class CNAEClient:
                     ) from exc
                 raise
 
-        return [
-            CNAEActivity(código=str(item.get("id", "")), descrição=item.get("descricao", ""))
-            for item in data
-        ]
+        resultado = []
+        for item in data:
+            atividade = _atividade(item)
+            if (
+                not termo
+                or termo in _normalizar(atividade.descrição)
+                or any(
+                    termo in _normalizar(nome)
+                    for nome in item.get("atividades") or []
+                    if isinstance(nome, str)
+                )
+            ):
+                resultado.append(atividade)
+        return resultado
 
     async def get_activity(self, code: str) -> CNAEActivity:
         """Consulta uma atividade específica por código."""
@@ -71,10 +95,7 @@ class CNAEClient:
             try:
                 # /subclasses/{code} retorna objeto, nao lista
                 item = await client.get(f"/subclasses/{code_clean}")
-                return CNAEActivity(
-                    código=str(item.get("id", "")),
-                    descrição=item.get("descricao", ""),
-                )
+                return _atividade(item)
             except FiscalHTTPError as exc:
                 if exc.status_code == 404:
                     raise FiscalNotFoundError(

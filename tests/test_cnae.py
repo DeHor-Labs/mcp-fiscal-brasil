@@ -92,3 +92,28 @@ async def test_get_class_not_found(client):
         mock_get.side_effect = FiscalHTTPError("Not found", 404, "http://test")
         with pytest.raises(FiscalNotFoundError):
             await client.get_class("99999")
+
+
+async def test_busca_filtra_catalogo_ibge_e_preserva_descricao(client):
+    with patch("mcp_fiscal_brasil._core.http.HTTPClient.get_list") as get:
+        get.return_value = [
+            {"id": "4929902", "descricao": "TRANSPORTE RODOVIÁRIO"},
+            {
+                "id": "6201501",
+                "descricao": "DESENVOLVIMENTO DE PROGRAMAS DE COMPUTADOR SOB ENCOMENDA",
+                "atividades": ["EDIÇÃO DE SOFTWARE SOB ENCOMENDA"],
+            },
+            {"id": "1830003", "descrição": "REPRODUÇÃO DE SOFTWARE EM QUALQUER SUPORTE"},
+        ]
+        itens = await client.get_activities("software")
+        assert [item.código for item in itens] == ["6201501", "1830003"]
+        assert all(item.descrição for item in itens)
+        assert len(await client.get_activities("rodoviario")) == 1
+        assert await client.get_activities("sem resultados") == []
+
+
+async def test_cnae_resposta_sem_descricao_nao_inventa_nome(client):
+    with patch("mcp_fiscal_brasil._core.http.HTTPClient.get") as get:
+        get.return_value = {"id": "6201501", "descricao": " "}
+        with pytest.raises(FiscalHTTPError):
+            await client.get_activity("6201501")

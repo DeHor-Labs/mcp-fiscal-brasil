@@ -244,7 +244,6 @@ async def test_compliance_empresa_ativa() -> None:
     with (
         patch("mcp_fiscal_brasil.agentic.compliance.CNPJClient") as mock_cnpj_class,
         patch("mcp_fiscal_brasil.agentic.compliance.SimplesClient") as mock_simples_class,
-        patch("mcp_fiscal_brasil.agentic.compliance.MEIClient") as mock_mei_class,
     ):
         cnpj_inst = MagicMock()
         cnpj_inst.consultar = AsyncMock(return_value=_cnpj_ativo())
@@ -253,10 +252,6 @@ async def test_compliance_empresa_ativa() -> None:
         simples_inst = MagicMock()
         simples_inst.get_simples_status = AsyncMock(side_effect=Exception("offline"))
         mock_simples_class.return_value = simples_inst
-
-        mei_inst = MagicMock()
-        mei_inst.get_mei_status = AsyncMock(side_effect=Exception("offline"))
-        mock_mei_class.return_value = mei_inst
 
         report = await analyze_cnpj_compliance("12.345.678/0001-90")
 
@@ -272,7 +267,6 @@ async def test_compliance_empresa_baixada_eleva_risco() -> None:
     with (
         patch("mcp_fiscal_brasil.agentic.compliance.CNPJClient") as mock_cnpj_class,
         patch("mcp_fiscal_brasil.agentic.compliance.SimplesClient") as mock_simples_class,
-        patch("mcp_fiscal_brasil.agentic.compliance.MEIClient") as mock_mei_class,
     ):
         cnpj_inst = MagicMock()
         cnpj_inst.consultar = AsyncMock(return_value=_cnpj_baixado())
@@ -280,7 +274,6 @@ async def test_compliance_empresa_baixada_eleva_risco() -> None:
         mock_simples_class.return_value = MagicMock(
             get_simples_status=AsyncMock(side_effect=Exception())
         )
-        mock_mei_class.return_value = MagicMock(get_mei_status=AsyncMock(side_effect=Exception()))
 
         report = await analyze_cnpj_compliance("98765432000100")
 
@@ -296,10 +289,11 @@ async def test_compliance_simples_data_real_nao_optante_gera_achado() -> None:
     with (
         patch("mcp_fiscal_brasil.agentic.compliance.CNPJClient") as mock_cnpj_class,
         patch("mcp_fiscal_brasil.agentic.compliance.SimplesClient") as mock_simples_class,
-        patch("mcp_fiscal_brasil.agentic.compliance.MEIClient") as mock_mei_class,
     ):
         cnpj_inst = MagicMock()
-        cnpj_inst.consultar = AsyncMock(return_value=_cnpj_ativo())
+        cnpj_inst.consultar = AsyncMock(
+            return_value=_cnpj_ativo().model_copy(update={"origem": "ReceitaWS"})
+        )
         mock_cnpj_class.return_value = cnpj_inst
 
         simples_inst = MagicMock()
@@ -308,13 +302,9 @@ async def test_compliance_simples_data_real_nao_optante_gera_achado() -> None:
         )
         mock_simples_class.return_value = simples_inst
 
-        mei_inst = MagicMock()
-        mei_inst.get_mei_status = AsyncMock(side_effect=Exception("offline"))
-        mock_mei_class.return_value = mei_inst
-
         report = await analyze_cnpj_compliance("12.345.678/0001-90")
 
-    assert "Simples Nacional" in report.fontes_consultadas
+    assert report.fontes_consultadas == ["ReceitaWS", "BrasilAPI"]
     assert any(a.categoria == "regime_tributario" for a in report.achados)
 
 
@@ -469,14 +459,12 @@ async def test_tool_analyze_cnpj_compliance_rejeita_sem_consultar_clientes(
     with (
         patch("mcp_fiscal_brasil.agentic.compliance.CNPJClient") as mock_cnpj_class,
         patch("mcp_fiscal_brasil.agentic.compliance.SimplesClient") as mock_simples_class,
-        patch("mcp_fiscal_brasil.agentic.compliance.MEIClient") as mock_mei_class,
     ):
         with pytest.raises(ValueError, match="CNPJ inválido"):
             await mcp_server.tool_analyze_cnpj_compliance(cnpj_invalido)
 
     mock_cnpj_class.assert_not_called()
     mock_simples_class.assert_not_called()
-    mock_mei_class.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -487,7 +475,6 @@ async def test_tool_risk_score_supplier_rejeita_sem_consultar_clientes(
     with (
         patch("mcp_fiscal_brasil.agentic.compliance.CNPJClient") as mock_cnpj_class,
         patch("mcp_fiscal_brasil.agentic.compliance.SimplesClient") as mock_simples_class,
-        patch("mcp_fiscal_brasil.agentic.compliance.MEIClient") as mock_mei_class,
         patch("mcp_fiscal_brasil.agentic.supplier.analyze_cnpj_compliance") as mock_compliance,
     ):
         with pytest.raises(ValueError, match="CNPJ inválido"):
@@ -496,7 +483,6 @@ async def test_tool_risk_score_supplier_rejeita_sem_consultar_clientes(
     mock_compliance.assert_not_called()
     mock_cnpj_class.assert_not_called()
     mock_simples_class.assert_not_called()
-    mock_mei_class.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -519,3 +505,46 @@ async def test_tool_analyze_cnpj_compliance_aceita_mascara_padrao() -> None:
 
     assert resposta["cnpj"] == "33000167000101"
     mock_tool.assert_awaited_once_with("33.000.167/0001-01")
+
+
+@pytest.mark.parametrize("mei", [True, False])
+async def test_compliance_reutiliza_indicadores_da_fonte_cadastral(mei):
+    cadastro = _cnpj_ativo().model_copy(
+        update={"origem": "cpfcnpj.com.br", "simples_nacional": True, "mei": mei}
+    )
+    with (
+        patch("mcp_fiscal_brasil.cnpj.client.CNPJClient.consultar", return_value=cadastro),
+        patch("mcp_fiscal_brasil.simples.client.SimplesClient.get_simples_status") as consulta,
+    ):
+        report = await analyze_cnpj_compliance(cadastro.cnpj)
+    consulta.assert_not_awaited()
+    assert report.fontes_consultadas == ["cpfcnpj.com.br"]
+    assert report.simples_nacional is True
+    assert report.mei is mei
+
+
+@pytest.mark.parametrize("consultada", [True, False])
+async def test_compliance_diferencia_resposta_vazia_de_falha(consultada: bool) -> None:
+    cadastro = _cnpj_ativo().model_copy(
+        update={"origem": "cpfcnpj.com.br", "simples_nacional": None, "mei": None}
+    )
+    status = SimplesStatus(
+        cnpj=cadastro.cnpj,
+        simples_nacional=None,
+        mei=None,
+        fonte_confirmada=False,
+        consulta_bem_sucedida=consultada,
+    )
+    with (
+        patch("mcp_fiscal_brasil.cnpj.client.CNPJClient.consultar", return_value=cadastro),
+        patch(
+            "mcp_fiscal_brasil.simples.client.SimplesClient.get_simples_status", return_value=status
+        ),
+    ):
+        report = await analyze_cnpj_compliance(cadastro.cnpj)
+
+    assert report.fontes_consultadas == (
+        ["cpfcnpj.com.br", "BrasilAPI"] if consultada else ["cpfcnpj.com.br"]
+    )
+    assert report.simples_nacional is None
+    assert report.mei is None

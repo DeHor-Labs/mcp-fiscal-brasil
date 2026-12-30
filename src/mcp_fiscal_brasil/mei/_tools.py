@@ -19,7 +19,7 @@ def register(app: Any) -> None:
         description=(
             "Consulta o status de MEI (Microempreendedor Individual) e Simples Nacional "
             "de um CNPJ via BrasilAPI. Retorna se a empresa é optante pelo MEI e/ou Simples "
-            "Nacional, com as respectivas datas de opção e exclusão quando disponíveis."
+            "Nacional, com as respectivas datas de opção e exclusão quando disponíveis. Indicadores nulos são desconhecidos."
         ),
     )
     async def tool_consultar_status_mei(cnpj: str) -> dict[str, Any]:
@@ -35,8 +35,8 @@ def register(app: Any) -> None:
                 (ex: '11.222.333/0001-81', '11222333000181' ou '12ABC34501DE35').
 
         Returns:
-            dict com 'cnpj', 'mei' (bool), 'simples_nacional' (bool),
+            dict com 'cnpj', 'mei' (bool ou nulo), 'simples_nacional' (bool ou nulo),
             'data_opcao_mei' e 'data_exclusao_mei' (quando disponiveis).
         """
         result = await consultar_status_mei(cnpj)
-        return result.model_dump(mode="json", exclude_none=True)
+        return result.model_dump(mode="json")

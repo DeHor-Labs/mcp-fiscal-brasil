@@ -16,7 +16,7 @@
   "scripts": {
     "build": "tsc",
     "prepublishOnly": "npm run build",
-    "test": "node --test test/*.test.js"
+    "test": "npm run build && tsc --strict --noEmit --skipLibCheck --module nodenext test/regimes.types.ts && node --test test/*.test.js"
   },
   "keywords": [
     "fiscal",

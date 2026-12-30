@@ -80,6 +80,7 @@ dev = [
 ]
 
 [project.scripts]
+mcp-escalas-brasil = "mcp_fiscal_brasil.escalas:main"
 mcp-fiscal-brasil = "mcp_fiscal_brasil.server:main"
 mcp-fiscal = "mcp_fiscal_brasil.cli:main"
 mcp-fiscal-api = "mcp_fiscal_brasil.api:run"

@@ -169,7 +169,7 @@ async def simples_lookup(cnpj: str) -> dict[str, Any]:
     """Consulta situacao da empresa no Simples Nacional."""
     client = SimplesClient()
     resultado = await client.get_simples_status(_validated_cnpj(cnpj))
-    return resultado.model_dump(mode="json", exclude_none=True)
+    return resultado.model_dump(mode="json")
 
 
 # ---------------------------------------------------------------------------
@@ -371,7 +371,10 @@ class SPEDSummarizeRequest(BaseModel):
 async def sped_summarize(req: SPEDSummarizeRequest) -> dict[str, Any]:
     """Sumario executivo de arquivo SPED."""
     file_path = _validated_input_file(req.file_path, label="Arquivo SPED")
-    resultado = await summarize_sped(file_path)
+    try:
+        resultado = await summarize_sped(file_path)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return resultado.model_dump(mode="json", exclude_none=True)
 
 
@@ -413,13 +416,26 @@ def agentic_regimes(
     faturamento_anual: float = Query(..., gt=0),
     setor: Literal["comércio", "serviços", "indústria"] = Query(...),
     folha_pagamento_anual: float | None = Query(None, ge=0),
+    exportacao_servicos: bool = False,
+    aliquota_iss: float | None = None,
+    margem_lucro_real: float = 15,
+    anexo_servicos: Literal["fator_r", "III", "IV"] = "fator_r",
+    estimar_custo_fator_r: bool = False,
 ) -> dict[str, Any]:
     """Comparativo MEI/Simples/Lucro Presumido/Lucro Real."""
-    resultado = compare_tax_regimes(
-        faturamento_anual=faturamento_anual,
-        setor=setor,
-        folha_pagamento_anual=folha_pagamento_anual,
-    )
+    try:
+        resultado = compare_tax_regimes(
+            faturamento_anual=faturamento_anual,
+            setor=setor,
+            folha_pagamento_anual=folha_pagamento_anual,
+            exportacao_servicos=exportacao_servicos,
+            aliquota_iss=aliquota_iss,
+            margem_lucro_real=margem_lucro_real,
+            anexo_servicos=anexo_servicos,
+            estimar_custo_fator_r=estimar_custo_fator_r,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return resultado.model_dump(mode="json", exclude_none=True)
 
 
