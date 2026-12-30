@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.1](https://github.com/DeHor-Labs/mcp-fiscal-brasil/compare/v0.7.0...v0.7.1) (2026-12-30)
+
+
+### Correções
+
+* corrige a transição do PIS e da Cofins na importação ([#240](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/240)) ([b5ab3cd](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/b5ab3cd2c2f853375f42fafe9deb301b37608fdf))
+
+
+### Documentação
+
+* atualiza a contagem para 47 ferramentas ([#239](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/239)) ([ee1e750](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/ee1e75067237f15ef211bead32e1180bf19c4d72))
+* atualiza os manuais de produção da NT 009 ([#237](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/237)) ([c5ffadc](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/c5ffadc32b450d237740a110b0f46ca2511449a8))
+* esclarece a transição de CBS e IBS no início de 2027 ([#241](https://github.com/DeHor-Labs/mcp-fiscal-brasil/issues/241)) ([7510099](https://github.com/DeHor-Labs/mcp-fiscal-brasil/commit/7510099e44f874422533ea28f589552042d970b9))
+
 ## [0.7.0](https://github.com/DeHor-Labs/mcp-fiscal-brasil/compare/v0.6.0...v0.7.0) (2026-12-28)
 
 
